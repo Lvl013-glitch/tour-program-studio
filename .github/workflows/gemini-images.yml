@@ -1,15 +1,10 @@
 name: Gemini images
 on:
-  push:
-    branches: [main]
-    paths: ['img/gen/prompts.json']
   workflow_dispatch:
     inputs:
       max:
         description: 'จำนวนรูปสูงสุดต่อรอบ'
         default: '40'
-  schedule:
-    - cron: '17 20 * * *'
 permissions:
   contents: write
   pages: write
