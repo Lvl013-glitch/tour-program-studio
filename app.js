@@ -1,6 +1,6 @@
 /* Tour Program Studio – app.js  (Version 1.0) */
 {
-const APP_VER = '2.0';
+const APP_VER = '2.1';
 const LS = {progs:'tps.programs.v1', draft:'tps.draft.v1', set:'tps.settings.v1', font:'tps.font'};
 const store = {
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
@@ -394,6 +394,7 @@ function render(keepScroll){
   $('#view').innerHTML = VIEWS[S.step - 1]() + navBtns();
   renderSide();
   if (keepScroll) scrollTo(0, y); else scrollTo({top:0});
+  setTimeout(initMaps, 30);
   $('#steps .on')?.scrollIntoView({block:'nearest', inline:'center'});
 }
 function navBtns(){
@@ -564,7 +565,7 @@ function hotelGroups(){
 }
 function sched(i){
   const {D, di, flight:fl} = C, t = di.types[i], p = C.plan[i] || {}, org = origin(S), f = S.fin, g = G(D.id);
-  const o = {rows:[], km:0, min:0, maxLeg:0, stops:0, warn:[]};
+  const o = {rows:[], km:0, min:0, maxLeg:0, stops:0, warn:[], segs:[]};
   const R = (m, x, cls = '', it = {k:'text'}) => o.rows.push([typeof m === 'number' ? HM(m) : m, x, cls, it]);
   const city = di.dayCity[i] ?? 0, k = C.nightOf[i], kp = C.prevNight[i], hotel = k != null ? C.nightHotels[k] : null;
   const air = fl.A.n + (fl.direct ? ' (บินตรง)' : ` (ต่อเครื่องที่ ${fl.via})`);
@@ -572,7 +573,7 @@ function sched(i){
   const sl = slotsFor(t, fl), has = x => sl.includes(x);
   let pos = null, now = 0;
   const go = (to, label) => {
-    const r = road(pos, to); pos = to || pos; if (!r.min) return;
+    const r = road(pos, to); if (pos && to && r.min) o.segs.push({a:pos, b:to, m:'road', day:i}); pos = to || pos; if (!r.min) return;
     o.km += r.km; o.min += r.min; o.maxLeg = Math.max(o.maxLeg, r.min);
     R(now, `<span class="leg">นั่งรถ${label ? 'สู่ ' + esc(label) : ''} (${dur(r.min)} / ${r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)} กม.)${r.est ? ' · ประมาณการ' : ''}</span>`, 'lg', {k:'leg', km:r.km, min:r.min, est:r.est});
     if (r.min > 120){
@@ -602,7 +603,7 @@ function sched(i){
     R(now, `เช็กเอาท์ เดินทางสู่${X.mode === 'flight' ? 'สนามบิน' : 'สถานีรถไฟ'}`, '', {k:'text'});
     const t0 = now; if (X.from) go(X.from, X.mode === 'flight' ? 'สนามบิน' : 'สถานีรถไฟ');
     R(now, `<b>${esc(X.t)}</b>`, '', {k:'fly2', x:X});
-    now = Math.max(now + 90, t0 + X.min); pos = X.at || (g ? g.c[city] : null);
+    now = Math.max(now + 90, t0 + X.min); {const to = X.at || (g ? g.c[city] : null); if (pos && to) o.segs.push({a:pos, b:to, m:X.mode === 'train' ? 'train' : 'flight', day:i}); pos = to;}
     R(now, `ถึง${esc(D.cities[city])}`, '', {k:'text'});
   };
   if (t === 'departN' || t === 'departD'){
@@ -663,6 +664,53 @@ function dayCost(i){
   slotsFor(C.di.types[i], C.flight).forEach(k => {const x = (k === 'lunch' || k === 'dinner') ? C.D.rest[p[k]] : C.D.act[p[k]]; if (x) s += (k === 'lunch' || k === 'dinner') ? x[4] : x[3]});
   return s;
 }
+const DAYC = ['#e63946','#f08c00','#2a9d8f','#3a86ff','#8338ec','#d6336c','#1d7a3a','#b5651d','#0a5c8f','#6c757d','#ff006e','#495057'];
+const ROUTE_CACHE = {};
+const sameP = (p, q) => p && q && Math.abs(p[0] - q[0]) < 1e-5 && Math.abs(p[1] - q[1]) < 1e-5;
+function roadRoute(pts){
+  const key = pts.map(p => p.join(',')).join(';');
+  if (ROUTE_CACHE[key]) return ROUTE_CACHE[key];
+  let use = pts; if (use.length > 25){const st = (use.length - 1) / 24; use = Array.from({length:25}, (x,n) => pts[Math.round(n * st)])}
+  const url = 'https://router.project-osrm.org/route/v1/driving/' + use.map(p => p[1].toFixed(5) + ',' + p[0].toFixed(5)).join(';') + '?overview=full&geometries=geojson';
+  return ROUTE_CACHE[key] = fetch(url).then(r => r.ok ? r.json() : null).then(j => j && j.routes && j.routes[0] ? j.routes[0].geometry.coordinates.map(c => [c[1], c[0]]) : null).catch(() => null);
+}
+function arc(a, b){const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], c = [mx - dy * .18, my + dx * .18], out = [];
+  for (let t = 0; t <= 1.0001; t += .05) out.push([(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]]); return out}
+function initMaps(){
+  if (typeof L === 'undefined' || !C) return;
+  const g = G(C.D.id); if (!g) return;
+  document.querySelectorAll('.lmap').forEach(el => {
+    if (el._map) return;
+    const live = el.dataset.mode === 'live', col = (getComputedStyle(el).getPropertyValue('--b1') || '').trim() || '#0a5c8f';
+    el.innerHTML = '';
+    const m = L.map(el, {zoomControl:live, dragging:live, scrollWheelZoom:false, doubleClickZoom:live, boxZoom:false, keyboard:false, touchZoom:live, tap:false, zoomSnap:.25});
+    el._map = m;
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {attribution:'© OpenStreetMap contributors © CARTO', subdomains:'abcd', maxZoom:19, crossOrigin:true}).addTo(m);
+    const segs = [], bounds = [];
+    C.di.types.forEach((t,i) => sched(i).segs.forEach(x => segs.push(x)));
+    const chains = []; let ch = null;
+    segs.forEach(x => {
+      bounds.push(x.a, x.b);
+      if (x.m !== 'road'){ch = null; L.polyline(arc(x.a, x.b), {color:x.m === 'train' ? '#444' : (live ? DAYC[x.day % DAYC.length] : col), weight:3, dashArray:'2 9', lineCap:'round'}).addTo(m).bindTooltip(x.m === 'train' ? 'รถไฟ' : 'บินภายในประเทศ'); return}
+      if (ch && ch.day === x.day && sameP(ch.pts[ch.pts.length - 1], x.a)) ch.pts.push(x.b); else {ch = {day:x.day, pts:[x.a, x.b]}; chains.push(ch)}
+    });
+    chains.forEach(c => {
+      const color = live ? DAYC[c.day % DAYC.length] : col;
+      const line = L.polyline(c.pts, {color, weight:4, opacity:.5, dashArray:'6 6'}).addTo(m);
+      if (live) line.bindTooltip('วันที่ ' + (c.day + 1));
+      roadRoute(c.pts).then(r => {if (r && m._loaded !== false){line.setLatLngs(r); line.setStyle({dashArray:null, opacity:.9, weight:live ? 5 : 6})}});
+    });
+    const seen = [];
+    C.di.seq.forEach(c => {if (!seen.includes(c)) seen.push(c)});
+    seen.forEach((c,n) => {const ll = g.c[c]; bounds.push(ll); L.marker(ll, {icon:L.divIcon({className:'mk', html:`<b style="background:${live ? '#14212b' : col}">${n + 1}</b><span>${esc(cityEn(C.D, c))}</span>`, iconSize:[34,34], iconAnchor:[17,17]}), zIndexOffset:1000}).addTo(m)});
+    const acts = []; C.plan.forEach((p,i) => ['am','pm','ev'].forEach(k => {const a = C.D.act[p[k]]; if (a && g.act && g.act[a[0]] && slotsFor(C.di.types[i], C.flight).includes(k) && !acts.some(x => x.a === a)) acts.push({a, i})}));
+    acts.forEach(({a, i}) => {const ll = g.act[a[0]]; bounds.push(ll); L.circleMarker(ll, {radius:7, color:'#fff', weight:2, fillColor:live ? DAYC[i % DAYC.length] : '#f4b400', fillOpacity:1}).addTo(m).bindTooltip(`${live ? 'วันที่ ' + (i + 1) + ': ' : ''}${esc(actEn(a) || a[0])}`, {permanent:!live && !!a[7], direction:'right', className:'mtt'})});
+    [[g.ap, 'สนามบินขาเข้า'], [g.ap2 && !sameP(g.ap2, g.ap) ? g.ap2 : null, 'สนามบินขากลับ']].forEach(([ll, t]) => {if (!ll) return; bounds.push(ll); L.marker(ll, {icon:L.divIcon({className:'mk ap', html:'<b>✈</b>', iconSize:[30,30], iconAnchor:[15,15]})}).addTo(m).bindTooltip(t + ' · ' + esc(C.flight.A.n))});
+    if (bounds.length) m.fitBounds(L.latLngBounds(bounds), {padding:live ? [30,30] : [50,50]});
+    setTimeout(() => m.invalidateSize(), 200);
+  });
+}
+
 function v5(){
   const di = C.di, all = di.types.map((t,i) => sched(i));
   const km = all.reduce((a,o) => a + o.km, 0), mn = all.reduce((a,o) => a + o.min, 0), st = all.reduce((a,o) => a + o.stops, 0), wn = all.reduce((a,o) => a + o.warn.length, 0);
@@ -670,6 +718,7 @@ function v5(){
   <div class="kpi"><div><small>ระยะทางบนรถทั้งทริป</small><b>~${fmt(km)} กม.</b></div><div><small>เวลานั่งรถรวม</small><b>${dur(mn)}</b></div><div><small>จุดแวะพักที่แทรกให้</small><b>${st} จุด</b></div><div><small>ข้อควรปรับ</small><b style="color:var(--${wn ? 'bad' : 'ok'})">${wn ? wn + ' รายการ' : 'ไม่มี'}</b></div></div>
   <p class="hint">กติกา: นั่งรถต่อเนื่องไม่เกิน 2 ชม. ถ้าเกินระบบแทรกจุดพักให้อัตโนมัติ · งบอาหารต่อมื้อคำนวณจากสัดส่วนงบในขั้นที่ 2 (มื้อกลางวัน ~${fmt(C.mealB.lunch)} / มื้อค่ำ ~${fmt(C.mealB.dinner)} บ./ท่าน)</p>
   <div class="row noprint"><button class="btn p" data-a="replan">จัดโปรแกรมอัตโนมัติใหม่ (เส้นทางสั้นที่สุด)</button></div></div>
+  ${G(C.D.id) ? `<div class="card"><h3>แผนที่เส้นทางทั้งทริป</h3><p class="hint">เส้นสีตามวัน · เส้นทึบ = เส้นทางถนนจริง · เส้นประ = บินภายในประเทศ/รถไฟ · หมุดตัวเลข = เมืองที่พัก · ซูมและเลื่อนแผนที่ได้</p><div class="lmap live" data-mode="live"></div><div class="mlg">${di.types.map((t,i) => `<span><i style="background:${DAYC[i % DAYC.length]}"></i>วันที่ ${i + 1}</span>`).join('')}</div></div>` : ''}
   <div class="card">${di.types.map((t,i) => `<div class="day"><h3>วันที่ ${i + 1} <span class="hint">${thDate(addDays(S.start, i))}</span>${di.dayCity[i] != null ? `<span class="pill">${esc(C.D.cities[di.dayCity[i]])}</span>` : ''}${dayCost(i) ? `<span class="hint">อาหาร+กิจกรรม ${fmt(dayCost(i))} บ./ท่าน</span>` : ''}</h3>${dayStat(all[i])}<div class="tl">${timeline(i, all[i])}</div></div>`).join('')}</div>`;
 }
 
@@ -816,7 +865,7 @@ function brochureMap(){
   const route = [g.ap, ...di.seq.map(c => g.c[c]), g.ap2 || g.ap].filter(Boolean);
   const totalKm = di.types.reduce((s,t,i) => s + sched(i).km, 0);
   return `<section class="pg map"><div class="pg-h"><span class="exp-t">TRAVEL MAP</span><span class="exp-s">${esc(D.n)}</span></div>
-   <svg viewBox="0 0 ${W} ${H}" class="mapsvg" role="img" aria-label="แผนที่เส้นทาง">
+   <div class="lmap" data-mode="print"><svg viewBox="0 0 ${W} ${H}" class="mapsvg" role="img" aria-label="แผนที่เส้นทาง">
     <defs><pattern id="gr" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="currentColor" stroke-opacity=".08"/></pattern></defs>
     <rect x="0" y="0" width="${W}" height="${H}" rx="24" fill="var(--b2)"/><rect x="0" y="0" width="${W}" height="${H}" rx="24" fill="url(#gr)"/>
     <polyline points="${route.map(ll => X(ll).toFixed(1) + ',' + Y(ll).toFixed(1)).join(' ')}" fill="none" stroke="var(--b1)" stroke-width="5" stroke-dasharray="12 9" stroke-linecap="round"/>
@@ -825,7 +874,7 @@ function brochureMap(){
       return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="var(--b4)" stroke="#fff" stroke-width="2"/>${lab}`}).join('')})()}
     ${pts.filter(x => x.ty === 'c').map((x,n) => `<circle cx="${X(x.ll).toFixed(1)}" cy="${Y(x.ll).toFixed(1)}" r="17" fill="var(--b1)" stroke="#fff" stroke-width="3"/><text x="${X(x.ll).toFixed(1)}" y="${(Y(x.ll) + 6).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${n + 1}</text><text x="${(X(x.ll) + 24).toFixed(1)}" y="${(Y(x.ll) + 6).toFixed(1)}" font-size="20" font-weight="700" fill="var(--b3)" paint-order="stroke" stroke="#fff" stroke-width="4">${esc(x.l)}</text>`).join('')}
     ${pts.filter(x => x.ty === 'ap').map(x => `<text x="${X(x.ll).toFixed(1)}" y="${(Y(x.ll) + 8).toFixed(1)}" text-anchor="middle" font-size="26">✈</text>`).join('')}
-   </svg>
+   </svg></div>
    <div class="map-f"><span>เมืองที่พัก ${di.seq.length} จุด</span><span>ระยะทางบนรถรวม ~${fmt(totalKm)} กม.</span><span>บินจากกรุงเทพฯ ${esc(C.flight.A.n)}</span></div>${foot()}</section>`;
 }
 function flightBox(i, items){

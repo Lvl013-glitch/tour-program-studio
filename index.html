@@ -6,6 +6,7 @@
 <title>Tour Program Studio</title>
 <meta name="claude:search" content="แดชบอร์ดสร้างโปรแกรมทัวร์แบบทีละขั้นตอน เลือกปลายทาง ราคาต่อหัว จำนวนคน วันเดินทาง สไตล์ทริป สายการบิน โรงแรม ร้านอาหาร แล้วสรุปต้นทุน กำไร และค่าอัปเกรดอัตโนมัติ หน้าตามินิมอล ตัวอักษรใหญ่ ใช้ง่าย พร้อมใบนำเสนอลูกค้าและบันทึกโปรแกรมได้ คล้ายระบบจัดแพ็กเกจของบริษัททัวร์">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700;800&family=Anton&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f2ea,#0f1a24);--card:light-dark(#ffffff,#16242f);--ink:light-dark(#14212b,#eef2f5);--mute:light-dark(#5b6873,#9fb0bd);--line:light-dark(#e3ddd2,#26394a);--sea:light-dark(#0a5c8f,#4fb0e8);--sea2:light-dark(#e3f0f8,#123247);--sand:light-dark(#efe4d0,#2a2a22);--coral:#ff6b4a;--ok:light-dark(#1f8a4c,#4cd38a);--warn:light-dark(#b7791f,#f2c14e);--bad:light-dark(#c92a2a,#ff8787);--r:16px;--fs:18px}
@@ -233,7 +234,15 @@ details.more>summary{cursor:pointer;font-weight:700;color:var(--sea);padding:10p
 .it-t td.dn{width:56px;text-align:center;font:400 22px Anton;color:var(--b1)}
 .it-t td.ct{background:var(--b2);text-align:center;color:var(--b3);font-weight:700;border-left:1px solid #0001}
 .it-f{margin:6px 28px;color:#555;font-size:13px}
-.mapsvg{display:block;width:calc(100% - 56px);height:auto;margin:22px 28px 8px;color:var(--b3)}
+.mapsvg{display:block;width:100%;height:auto;color:var(--b3)}
+.lmap{height:760px;margin:22px 28px 8px;border-radius:22px;overflow:hidden;border:3px solid var(--b1);background:var(--b2);position:relative;z-index:0}
+.lmap.live{height:480px;margin:6px 0 0;border-color:var(--line)}
+.mk b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;font:700 16px Prompt;border:3px solid #fff;box-shadow:0 2px 8px #0006}
+.mk span{position:absolute;left:40px;top:6px;white-space:nowrap;font:800 15px Prompt;color:#14212b;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.mk.ap b{background:#fff;color:#14212b;font-size:18px;border-color:#14212b;width:30px;height:30px}
+.leaflet-tooltip.mtt{font:600 12px Prompt;padding:2px 8px;border-radius:8px}
+.mlg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.85rem;color:var(--mute)}.mlg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+@media print{.lmap{-webkit-print-color-adjust:exact;print-color-adjust:exact}.leaflet-control-zoom{display:none}}
 .map-f{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0 28px;font:600 14px Prompt;color:var(--b3)}
 .d-top{background:var(--b2);color:var(--b3);text-align:center;font:700 17px Prompt;padding:10px}.d-top span{color:#d22}
 .d-hero{position:relative;height:330px}.d-hero .dhero{position:absolute;inset:0}.d-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#000a);pointer-events:none}
@@ -277,9 +286,10 @@ details.more>summary{cursor:pointer;font-weight:700;color:var(--sea);padding:10p
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="data.js?v=2.0.1"></script>
-<script src="geo.js?v=2.0.1"></script>
-<script src="templates.js?v=2.0.1"></script>
-<script src="app.js?v=2.0.1"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data.js?v=2.1"></script>
+<script src="geo.js?v=2.1"></script>
+<script src="templates.js?v=2.1"></script>
+<script src="app.js?v=2.1"></script>
 </body>
 </html>
