@@ -1,6 +1,6 @@
 /* Tour Program Studio – app.js  (Version 1.0) */
 {
-const APP_VER = '1.0';
+const APP_VER = '1.1';
 const LS = {progs:'tps.programs.v1', draft:'tps.draft.v1', set:'tps.settings.v1', font:'tps.font'};
 const store = {
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
@@ -46,16 +46,16 @@ settings.fin = Object.assign({...DEFAULT_FIN}, settings.fin);
 
 function newState(){
   const s = addDays(today(), 60);
-  return {id:null, ver:0, name:'', client:'', origin:'BKK', destId:'spain', custom:{name:'', city2:'', region:'europe'},
+  return {id:null, ver:0, name:'', origin:'BKK', destId:'spain', custom:{name:'', city2:'', region:'europe'},
     price:260000, pax:30, start:s, end:addDays(s, 7), styles:{...PRESETS_STYLE['สมดุล ครบทุกอย่าง']}, styleNote:'',
-    alloc:{...PRESETS_ALLOC['มาตรฐาน']}, flight:null, ov:{eco:'', biz:'', first:'', dom:'', hotel:['','']}, hotelSel:[null,null], tier:'auto', split:null,
-    days:[], dayKey:'', fin:{...settings.fin}, notes:'', step:1, savedAt:null};
+    alloc:{...PRESETS_ALLOC['มาตรฐาน']}, flight:null, ov:{eco:'', biz:'', first:'', dom:'', hotel:['','','']}, hotelSel:[null,null], tier:'auto', split:null,
+    days:[], dayKey:'', nightHotel:[], nameAuto:true, nameSeed:0, fin:{...settings.fin}, notes:'', step:1, savedAt:null};
 }
 function fix(st){
   const d = newState();
   for (const k in d) if (st[k] === undefined) st[k] = d[k];
   st.fin = Object.assign({...DEFAULT_FIN}, st.fin);
-  st.ov = Object.assign({eco:'', biz:'', first:'', dom:'', hotel:['','']}, st.ov);
+  st.ov = Object.assign({eco:'', biz:'', first:'', dom:'', hotel:['','','']}, st.ov); delete st.client;
   st.custom = Object.assign({name:'', city2:'', region:'europe'}, st.custom);
   return st;
 }
@@ -87,20 +87,26 @@ function dayInfo(st, D){
   if (N < minN){ warn = `ปลายทางนี้ต้องใช้อย่างน้อย ${minN} วัน (รวมวันบิน) ระบบคำนวณเป็น ${minN} วันให้ก่อน`; N = minN; }
   if (N > 30){ warn = 'จำกัดสูงสุด 30 วัน'; N = 30; }
   const types = Array(N).fill('full');
-  let s = 0, e = N;
-  if (D.out){ types[0] = 'departN'; types[1] = 'arrive'; s = 2; } else { types[0] = 'departD'; s = 1; }
-  if (D.back){ types[N-1] = 'home'; types[N-2] = 'flyback'; e = N - 2; } else { types[N-1] = 'flyhome'; e = N - 1; }
+  if (D.out){ types[0] = 'departN'; types[1] = 'arrive'; } else types[0] = 'departD';
+  if (D.back){ types[N-1] = 'home'; types[N-2] = 'flyback'; } else types[N-1] = 'flyhome';
   const nights = types.filter(t => t === 'departD' || t === 'arrive' || t === 'full').length;
-  const C = D.cities.length;
-  let split = st.split && st.split.length === C && st.split.reduce((a,b) => a + b, 0) === nights && st.split.every(x => x >= (nights >= C ? 1 : 0)) ? st.split : null;
-  if (!split) split = C === 1 ? [nights] : [Math.ceil(nights / 2), Math.floor(nights / 2)];
-  const nightCity = []; split.forEach((n,i) => {for (let k = 0; k < n; k++) nightCity.push(i)});
-  const dayCity = [], change = []; let ni = 0, last = 0;
+  const seq = D.seq || D.cities.map((c,i) => i), S2 = seq.length;
+  let split = st.split && st.split.length === S2 && st.split.reduce((a,b) => a + b, 0) === nights && st.split.every(x => x >= (nights >= S2 ? 1 : 0)) ? st.split : null;
+  if (!split){
+    const w = D.splitW || seq.map(() => 1), tw = w.reduce((a,b) => a + b, 0);
+    if (nights >= S2){ const base = seq.map(() => 1), rem = nights - S2, raw = w.map(x => x / tw * rem);
+      split = base.map((b,k) => b + Math.floor(raw[k])); let left = nights - split.reduce((a,b) => a + b, 0);
+      raw.map((r,k) => [r - Math.floor(r), k]).sort((a,b) => b[0] - a[0]).forEach(([,k]) => {if (left > 0){split[k]++; left--}}); }
+    else split = seq.map((c,k) => k < nights ? 1 : 0);
+  }
+  const nightCity = []; split.forEach((n,k) => {for (let j = 0; j < n; j++) nightCity.push(seq[k])});
+  const cityNights = D.cities.map((c,i) => nightCity.filter(x => x === i).length);
+  const dayCity = [], change = []; let ni = 0, last = seq[0];
   types.forEach((t,i) => {
     if (t === 'departD' || t === 'arrive' || t === 'full'){ const c = nightCity[ni++] ?? last; change[i] = (t === 'full' && c !== last); dayCity[i] = c; last = c; }
     else { dayCity[i] = (t === 'departN' || t === 'home') ? null : last; change[i] = false; }
   });
-  return {N, nights, types, minN, warn, split, nightCity, dayCity, change, flightNights:(D.out ? 1 : 0) + (D.back ? 1 : 0)};
+  return {N, nights, types, minN, warn, split, seq, nightCity, cityNights, dayCity, change, flightNights:(D.out ? 1 : 0) + (D.back ? 1 : 0)};
 }
 
 /* ---------- งบประมาณ & สไตล์ ---------- */
@@ -122,12 +128,13 @@ function addTime(hm, hours){
 function seasonF(st, D){const m = +st.start.split('-')[1]; let f = 1; if (D.peak.includes(m)) f += .18; if ([4,10,12].includes(m)) f += .07; return f}
 function flightOpts(st, D){
   const sf = seasonF(st, D);
-  return D.airlines.map(([code, via]) => {
+  return D.airlines.map(([code, via, fo, fb]) => {
     const A = AIRLINES[code], direct = via === 'D', h = hash(code + D.id);
     const eco = r100(D.eco * A.pf * sf * (direct ? 1.04 : .97));
     const dur = D.fh + (direct ? 0 : 3 + (h % 30) / 10);
-    const depOut = D.out ? ['23:45','00:30','01:15','23:20','00:50'][h % 5] : ['07:30','09:15','10:40','08:20','11:55'][h % 5];
-    const depBack = D.back ? ['13:30','21:15','22:30','11:40','19:50'][h % 5] : ['10:30','14:20','16:45','12:15','18:00'][h % 5];
+    let depOut = D.out ? ['23:45','00:30','01:15','23:20','00:50'][h % 5] : ['07:30','09:15','10:40','08:20','11:55'][h % 5];
+    let depBack = D.back ? ['13:30','21:15','22:30','11:40','19:50'][h % 5] : ['10:30','14:20','16:45','12:15','18:00'][h % 5];
+    if (fo) depOut = fo; if (fb) depBack = fb;
     return {code, via, direct, A, eco, biz:A.biz ? r100(eco * A.biz) : 0, first:A.first ? r100(eco * A.first) : 0, dur, depOut, depBack,
       arrOut:addTime(depOut, dur + D.tz), arrBack:addTime(depBack, dur - D.tz)};
   });
@@ -139,7 +146,7 @@ function rankFlights(st, D, B){
   return {all, rec:s.slice(0,3), rest:s.slice(3).sort((a,b) => a.eco - b.eco)};
 }
 function rankHotels(st, D, B, di, c){
-  const nights = di.split[c] || 0;
+  const nights = di.cityNights[c] || 0;
   const target = nights ? B.hotel * 2 / Math.max(di.nights, 1) : 1;
   const lux = shares(st.styles, STYLES).luxury, well = shares(st.styles, STYLES).wellness;
   let all = D.hotels.filter(h => h[1] === c);
@@ -162,22 +169,46 @@ function slotsFor(type, fl){
   }
   return s;
 }
-function mealTarget(C){return C.B.food / Math.max(C.mealCount, 1)}
+/* ---------- พิกัด ระยะทาง เวลาเดินทาง ---------- */
+const G = id => (typeof GEO !== 'undefined' && GEO[id]) || null;
+function hav(a, b){const t = x => x * Math.PI / 180, dl = t(b[0] - a[0]), dn = t(b[1] - a[1]); const h = Math.sin(dl / 2) ** 2 + Math.cos(t(a[0])) * Math.cos(t(b[0])) * Math.sin(dn / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h))}
+function where(D, kind, item, city){const g = G(D.id); if (!g || !item) return null; return (g[kind] && g[kind][item[0]]) || g.c[city ?? 0] || g.c[0]}
+function road(a, b){
+  if (!a || !b) return {km:8, min:25, est:true};
+  const d = hav(a, b), km = d * (d > 50 ? 1.2 : 1.3);
+  const min = km < .4 ? 0 : km <= 5 ? km / 15 * 60 + 5 : km <= 30 ? km / 25 * 60 + 8 : km <= 80 ? km / 45 * 60 + 10 : km / 70 * 60 + 15;
+  return {km, min:Math.max(km < .4 ? 0 : 5, Math.round(min / 5) * 5)};
+}
+const dur = m => {m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? `${h} ชม.${r ? ' ' + r + ' นาที' : ''}` : `${r} นาที`};
+const toMin = hm => {const [h,m] = String(hm).split(':').map(Number); return h * 60 + (m || 0)};
+const HM = m => {m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60)};
+function nightPos(C, k){return k == null ? null : where(C.D, 'h', C.nightHotels[k], C.di.nightCity[k])}
+function dayBase(C, i){const n = C.nightOf[i] ?? C.prevNight[i]; return nightPos(C, n) || (G(C.D.id) ? G(C.D.id).c[C.di.dayCity[i] ?? 0] : null)}
+
 function rankActs(C, i, slot){
-  const {st, D, di} = C, sh = shares(st.styles, STYLES), city = di.dayCity[i] ?? 0;
+  const {st, D, di} = C, sh = shares(st.styles, STYLES), city = di.dayCity[i] ?? 0, base = dayBase(C, i);
   const used = new Set(); C.plan.forEach((d,j) => ['am','pm','ev'].forEach(k => {if (!(j === i && k === slot) && d[k] >= 0) used.add(d[k])}));
   const t = C.B.activity / Math.max(C.actSlots, 1);
-  const list = D.act.map((a, idx) => ({a, idx})).filter(x => x.a[1] === -1 || x.a[1] === city).map(x => ({...x,
-    s:(sh[x.a[2]] || 0) * 6 + (used.has(x.idx) ? -4 : 0) - Math.abs(Math.log((x.a[3] + 300) / (t + 300))) * .6 - (slot !== 'am' && x.a[4] >= 6 ? 3 : 0) + (slot === 'ev' && /ชมเกม|ช้อป|Mall|Market|ตลาด|คาเฟ่|Club|ดินเนอร์|cruise/i.test(x.a[0]) ? 1 : 0)}))
+  const list = D.act.map((a, idx) => ({a, idx})).filter(x => x.a[1] === -1 || x.a[1] === city).map(x => {
+    const km = base ? road(base, where(D, 'act', x.a, city)).km : 0;
+    return {...x, km, s:(sh[x.a[2]] || 0) * 6 + (used.has(x.idx) ? -4 : 0) - Math.abs(Math.log((x.a[3] + 300) / (t + 300))) * .6 - (slot !== 'am' && x.a[4] >= 6 ? 3 : 0)
+      - Math.min(km / (x.a[4] >= 6 ? 90 : 15), 4) + (slot === 'ev' && /ชมเกม|ช้อป|Mall|Market|ตลาด|คาเฟ่|Club|ดินเนอร์|cruise|แสงเหนือ/i.test(x.a[0]) ? 1 : 0)}})
     .sort((a,b) => b.s - a.s);
   return {rec:list.slice(0,3), rest:list.slice(3), used};
 }
+function mealRef(C, i, meal){
+  const p = C.plan[i] || {}, city = C.di.dayCity[i] ?? 0, ks = meal === 'lunch' ? ['am'] : ['ev','pm','am'];
+  for (const k of ks){const a = C.D.act[p[k]]; if (a) return where(C.D, 'act', a, city)}
+  return dayBase(C, i);
+}
 function rankRest(C, i, meal){
-  const {st, D, di} = C, sh = shares(st.styles, STYLES), city = di.dayCity[i] ?? 0, L = meal === 'lunch' ? 'L' : 'D';
+  const {st, D, di} = C, sh = shares(st.styles, STYLES), city = di.dayCity[i] ?? 0, L = meal === 'lunch' ? 'L' : 'D', ref = mealRef(C, i, meal);
   const used = new Set(); C.plan.forEach((d,j) => ['lunch','dinner'].forEach(k => {if (!(j === i && k === meal) && d[k] >= 0) used.add(d[k])}));
-  const t = mealTarget(C);
-  const list = D.rest.map((r, idx) => ({r, idx})).filter(x => (x.r[1] === -1 || x.r[1] === city) && x.r[2].includes(L)).map(x => ({...x,
-    s:-Math.abs(Math.log(x.r[4] / Math.max(t, 150))) * 2.2 + x.r[5].split(',').reduce((a,k) => a + (sh[k] || 0), 0) * 3 + (used.has(x.idx) ? (x.r[1] === -1 ? -1.5 : -7) : 0) + (C.plan[i] && C.plan[i][meal === 'lunch' ? 'dinner' : 'lunch'] === x.idx ? -8 : 0)}))
+  const t = C.mealB[meal];
+  const list = D.rest.map((r, idx) => ({r, idx})).filter(x => (x.r[1] === -1 || x.r[1] === city) && x.r[2].includes(L)).map(x => {
+    const km = ref ? road(ref, where(D, 'r', x.r, city)).km : 0;
+    return {...x, km, s:-Math.abs(Math.log(x.r[4] / Math.max(t, 150))) * 2.2 + x.r[5].split(',').reduce((a,k) => a + (sh[k] || 0), 0) * 3 - Math.min(km / 12, 5)
+      + (used.has(x.idx) ? (x.r[1] === -1 ? -1.5 : -7) : 0) + (C.plan[i] && C.plan[i][meal === 'lunch' ? 'dinner' : 'lunch'] === x.idx ? -8 : 0)}})
     .sort((a,b) => b.s - a.s);
   return {rec:list.slice(0,3), rest:list.slice(3)};
 }
@@ -191,19 +222,26 @@ function autoPlan(C){
   const quota = Object.fromEntries(raw.map(r => [r.k, r.f])), used = new Set();
   for (const [i, s] of slots){
     const p = C.plan[i]; if (s === 'pm' && p.pm === -2) continue;
-    const city = di.dayCity[i] ?? 0, canLong = s === 'am' && di.types[i] === 'full' && !di.change[i];
-    const cand = D.act.map((a, idx) => ({a, idx})).filter(x => (x.a[1] === -1 || x.a[1] === city) && !used.has(x.idx) && (canLong || x.a[4] < 6));
+    const city = di.dayCity[i] ?? 0, canLong = s === 'am' && di.types[i] === 'full' && !di.change[i], base = dayBase(C, i);
+    const cand = D.act.map((a, idx) => ({a, idx, km:base ? road(base, where(D, 'act', a, city)).km : 0})).filter(x => (x.a[1] === -1 || x.a[1] === city) && !used.has(x.idx) && (canLong || x.a[4] < 6) && (x.a[4] >= 6 || x.km < 90));
     if (!cand.length) continue;
     const order = Object.keys(quota).filter(k => quota[k] > 0).sort((a,b) => quota[b] - quota[a]);
     let pick = null;
-    for (const k of order){ const c = cand.filter(x => x.a[2] === k).sort((a,b) => a.a[3] - b.a[3]); if (c.length){ pick = c[Math.min(c.length - 1, hash(st.destId + i + s) % c.length)]; quota[k]--; break; } }
-    if (!pick) pick = cand.sort((a,b) => (sh[b.a[2]] || 0) - (sh[a.a[2]] || 0))[0];
+    for (const k of order){ const c = cand.filter(x => x.a[2] === k).sort((a,b) => (a.km + a.a[3] / 400) - (b.km + b.a[3] / 400)); if (c.length){ pick = c[0]; quota[k]--; break; } }
+    if (!pick) pick = cand.sort((a,b) => ((sh[b.a[2]] || 0) - b.km / 50) - ((sh[a.a[2]] || 0) - a.km / 50))[0];
     p[s] = pick.idx; used.add(pick.idx);
     if (pick.a[4] >= 6 && s === 'am') p.pm = -2;
   }
+  /* เรียงลำดับเช้า/บ่าย ให้เส้นทางสั้นที่สุด */
+  C.plan.forEach((p,i) => {
+    const A = D.act[p.am], P = D.act[p.pm], base = dayBase(C, i), city = di.dayCity[i] ?? 0;
+    if (!A || !P || A[4] >= 6 || P[4] >= 6 || !base) return;
+    const a = where(D, 'act', A, city), b = where(D, 'act', P, city);
+    if (road(base, b).km + road(b, a).km + road(a, base).km + 0.5 < road(base, a).km + road(a, b).km + road(b, base).km){ const x = p.am; p.am = p.pm; p.pm = x; }
+  });
   di.types.forEach((t,i) => {
     if (!slotsFor(t, C.flight).includes('ev')) return;
-    const r = rankActs(C, i, 'ev').rec.find(x => !used.has(x.idx) && x.a[4] <= 4 && (x.a[2] === 'football' && /ชมเกม/.test(x.a[0]) ? sh.football > .12 : (sh.shopping + sh.newera + sh.food) > .45 && i % 2 === 0));
+    const r = rankActs(C, i, 'ev').rec.find(x => !used.has(x.idx) && x.a[4] <= 4 && x.km < 40 && (x.a[2] === 'football' && /ชมเกม/.test(x.a[0]) ? sh.football > .12 : /แสงเหนือ/.test(x.a[0]) ? true : (sh.shopping + sh.newera + sh.food) > .45 && i % 2 === 0));
     if (r){ C.plan[i].ev = r.idx; used.add(r.idx); }
   });
   di.types.forEach((t,i) => slotsFor(t, C.flight).forEach(s => {if (s === 'lunch' || s === 'dinner'){ const r = rankRest(C, i, s).rec[0]; if (r) C.plan[i][s] = r.idx; }}));
@@ -219,9 +257,18 @@ function build(st){
   const hotels = HR.map((h,i) => D.hotels.find(x => x[0] === st.hotelSel[i] && x[1] === i) || h.rec[0]);
   const hotelPrice = hotels.map((h,i) => h ? (num(st.ov.hotel[i]) ?? h[4]) : 0);
   const C = {st, D, di, B, FR, flight, HR, hotels, hotelPrice};
-  C.mealCount = 0; C.actSlots = 0;
-  di.types.forEach(t => slotsFor(t, flight).forEach(s => {if (s === 'lunch' || s === 'dinner') C.mealCount++; else if (s !== 'ev') C.actSlots++}));
   C.key = [D.id, D.n, di.N, di.types.join(), di.dayCity.join()].join('|');
+  if (st.dayKey !== C.key) st.nightHotel = [];
+  if (!Array.isArray(st.nightHotel)) st.nightHotel = [];
+  C.nightHotels = di.nightCity.map((c,k) => D.hotels.find(x => x[0] === st.nightHotel[k] && x[1] === c) || hotels[c]);
+  C.nightPrice = C.nightHotels.map((h,k) => !h ? 0 : h === hotels[di.nightCity[k]] ? hotelPrice[di.nightCity[k]] : h[4]);
+  C.nightOf = []; C.prevNight = []; let nn = -1;
+  di.types.forEach((t,i) => {C.prevNight[i] = nn >= 0 ? nn : null; if (t === 'departD' || t === 'arrive' || t === 'full'){nn++; C.nightOf[i] = nn} else C.nightOf[i] = null});
+  let nLu = 0, nDi = 0; C.actSlots = 0;
+  di.types.forEach(t => slotsFor(t, flight).forEach(s => {if (s === 'lunch') nLu++; else if (s === 'dinner') nDi++; else if (s !== 'ev') C.actSlots++}));
+  C.mealCount = nLu + nDi;
+  const unit = B.food / Math.max(nLu + nDi * 1.5, 1);
+  C.mealB = {lunch:unit, dinner:unit * 1.5};
   C.plan = st.days;
   if (st.dayKey !== C.key || !Array.isArray(st.days) || st.days.length !== di.N) autoPlan(C);
   C.plan = st.days;
@@ -241,8 +288,9 @@ function calc(st, C, o = {}){
   L('air', `ตั๋วเครื่องบินไป–กลับ ชั้นประหยัด (${fl.A.n})`, fl.direct ? 'บินตรง' : `ต่อเครื่องที่ ${fl.via}`, eco);
   if (dom) L('air', 'เที่ยวบินในประเทศเชื่อมต่อ', org.n, dom);
   const air = eco + dom;
-  let roomSum = 0;
-  di.split.forEach((n,i) => {const rp = C.hotelPrice[i] * fx; roomSum += rp * n; if (n) L('hotel', `ห้องพัก ${C.hotels[i] ? C.hotels[i][0] : ''}`, `${n} คืน × ${fmt(rp)} ÷ 2 คน (พักคู่)`, rp * n / 2)});
+  let roomSum = 0; const hg = {};
+  C.nightHotels.forEach((h,k) => {if (!h) return; const rp = C.nightPrice[k] * fx; roomSum += rp; const g = hg[h[0]] || (hg[h[0]] = {n:0, rp:0}); g.n++; g.rp += rp});
+  Object.entries(hg).forEach(([n,g]) => L('hotel', `ห้องพัก ${n}`, `${g.n} คืน × ${fmt(g.rp / g.n)} ÷ 2 คน (พักคู่)`, g.rp / 2));
   const hotel = roomSum / 2;
   let food = 0, nL = 0, nD = 0, act = 0;
   const actList = [];
@@ -262,7 +310,7 @@ function calc(st, C, o = {}){
   const landDays = di.types.filter(t => !['departN','home'].includes(t)).length;
   const veh = heads <= 10 ? 'รถตู้' : heads <= 20 ? 'รถมินิบัส' : heads <= 45 ? 'รถโค้ช' : `รถโค้ช ${buses} คัน`;
   const ground = L('ground', `${veh}พร้อมคนขับ ${landDays} วัน`, `${fmt(vehDay)} บาท/วัน ÷ ${pax} คน`, vehDay * landDays / pax);
-  const inter = D.cities.length > 1 && D.inter.p ? L('ground', D.inter.t, 'ต่อคน', D.inter.p * fx) : 0;
+  const nChg = di.change.filter(Boolean).length, inter = nChg && D.inter.p ? L('ground', D.inter.t, `${nChg} เที่ยว × ${fmt(D.inter.p * fx)} ต่อคน`, D.inter.p * fx * nChg) : 0;
   const guideTot = D.guide * landDays * fx;
   L('staff', `ไกด์ท้องถิ่น ${landDays} วัน`, `${fmt(D.guide * fx)} บาท/วัน ÷ ${pax} คน`, guideTot / pax);
   const tlEach = (f.tlFoc ? 0 : air) + roomSum + food + act + D.visa.p + D.ins + f.tlAllowance * di.N + inter;
@@ -329,7 +377,9 @@ function ask(msg, yes, label = 'ยืนยัน'){
 let C;
 function saveDraft(){store.set(LS.draft, S)}
 function render(keepScroll){
-  C = build(S); saveDraft();
+  C = build(S);
+  const an = autoName(S, C); C.tag = an.tag; if (S.nameAuto !== false) S.name = an.name;
+  saveDraft();
   $('#progLabel').textContent = (S.name || 'โปรแกรมยังไม่ได้ตั้งชื่อ') + (S.id ? ` · V${S.ver}` : ' · ยังไม่บันทึก');
   $('#steps').innerHTML = STEPS.map((n,i) => `<button data-step="${i+1}" class="${S.step === i+1 ? 'on' : S.step > i+1 ? 'done' : ''}"><i>${i+1}</i>${n}</button>`).join('');
   const y = scrollY;
@@ -360,12 +410,47 @@ function renderSide(){
 const head = (n, t, p) => `<div class="head"><div class="n">${n}</div><div><h2>${t}</h2><p>${p}</p></div></div>`;
 const optList = (rec, rest, cur, label, none) => `${none ? `<option value="-1" ${cur === -1 ? 'selected' : ''}>${none}</option>` : ''}<optgroup label="★ แนะนำ 3 อันดับ">${rec.map(label).join('')}</optgroup>${rest.length ? `<optgroup label="ตัวเลือกอื่นทั้งหมด">${rest.map(label).join('')}</optgroup>` : ''}`;
 
+/* ---------- ตั้งชื่อโปรแกรมอัตโนมัติ ---------- */
+const DEST_EN = {spain:'Spain', 'south-india':'South India', tokyo:'Tokyo', osaka:'Kansai', seoul:'Seoul', uk:'England', italy:'Italia', swiss:'Swiss Alps', paris:'Paris', dubai:'Dubai', taipei:'Taipei', bali:'Bali', finland:'Lapland'};
+const NAME_W = {wellness:['Serene','Soulful','Zen'], adventure:['Epic','Thrill of','Wild'], shopping:['Chic','Style','Luxe'], football:['Matchday','Golden Goal','Kick-Off'], newera:['Neo','Urban Pulse','Next'], culture:['Heritage','Timeless','Legend of'], food:['Taste of','Gourmet','Feast in'], nature:['Scenic','Wonder','Majestic'], luxury:['Elegant','Royal','Prestige']};
+const STYLE_TH = {wellness:'สุขภาพ & สปา', adventure:'ผจญภัย', shopping:'ช้อปปิ้ง', football:'ฟุตบอล', newera:'ไลฟ์สไตล์ใหม่', culture:'วัฒนธรรม', food:'ตะลุยกิน', nature:'ธรรมชาติ', luxury:'ลักชัวรี'};
+function autoName(st, X){
+  const sh = shares(st.styles, STYLES), top = Object.keys(sh).sort((a,b) => sh[b] - sh[a]);
+  const lux = X.hotels.some(h => h && h[2] >= 6) && sh.luxury >= .1;
+  const k = lux ? 'luxury' : top[0], w = NAME_W[k][(st.nameSeed || 0) % 3];
+  const en = DEST_EN[X.D.id] || (st.custom.name.trim() || 'World');
+  const maxS = Math.max(...X.hotels.filter(Boolean).map(h => h[2]));
+  return {name:`${w} ${en} ${X.di.N}D${X.di.nights}N`, tag:`${X.D.n} · ${STYLE_TH[top[0]]} + ${STYLE_TH[top[1]]} · ${X.di.N} วัน ${X.di.nights} คืน · โรงแรม ${stars(maxS)}`};
+}
+function recPrograms(){
+  const D = C.D, th = (G(D.id) || {}).theme || 'culture';
+  const TH = {football:['แฟนบอลตัวจริง',PRESETS_STYLE['แฟนบอล'],'มาตรฐาน'], wellness:['พักผ่อนเติมพลัง',{wellness:10,nature:7,food:5,culture:4,luxury:4,shopping:2,adventure:1,newera:2,football:0},'มาตรฐาน'], shopping:['ช้อป & ไลฟ์สไตล์',PRESETS_STYLE['สายช้อป'],'มาตรฐาน'], newera:['New Era ไลฟ์สไตล์ใหม่',{newera:10,shopping:7,food:6,culture:3,wellness:3,adventure:3,nature:2,luxury:2,football:0},'มาตรฐาน'], culture:['วัฒนธรรม & ประวัติศาสตร์',{culture:10,food:6,nature:5,shopping:3,wellness:3,newera:2,adventure:1,luxury:2,football:0},'มาตรฐาน'], nature:['ธรรมชาติ & ผจญภัย',{nature:10,adventure:7,wellness:4,culture:3,food:4,shopping:2,newera:1,luxury:2,football:0},'มาตรฐาน'], luxury:['Luxury Shopping & Dining',{luxury:10,shopping:8,food:7,culture:4,wellness:4,newera:3,nature:2,adventure:1,football:0},'เน้นโรงแรมหรู'], food:['ตะลุยกิน Food Trip',{food:10,culture:5,shopping:4,newera:4,nature:3,wellness:2,adventure:1,luxury:1,football:0},'เน้นกิน']}[th];
+  return [
+    {k:'sig', t:'Signature คุ้มค่า ครบทุกไฮไลต์', d:'เหมาะกับกรุ๊ปทั่วไป เที่ยวครบทุกจุดเด่น โรงแรม 4★ ทำเลดี', styles:PRESETS_STYLE['สมดุล ครบทุกอย่าง'], alloc:PRESETS_ALLOC['มาตรฐาน'], tier:'4'},
+    {k:'prem', t:'Premium Luxury', d:'ลูกค้าระดับสูง โรงแรมลักชัวรี ร้านอาหารชื่อดัง จังหวะเที่ยวสบาย', styles:PRESETS_STYLE['ผู้ใหญ่ พักผ่อน หรูหรา'], alloc:PRESETS_ALLOC['เน้นโรงแรมหรู'], tier:'6'},
+    {k:'theme', t:TH[0], d:`จุดเด่นที่สุดของ${D.n}`, styles:TH[1], alloc:PRESETS_ALLOC[TH[2]], tier:'auto'}
+  ].map(r => {const st = JSON.parse(JSON.stringify(S)); Object.assign(st, {styles:{...r.styles}, alloc:{...r.alloc}, tier:r.tier, hotelSel:[null,null], nightHotel:[], dayKey:'', flight:null, ov:{eco:'', biz:'', first:'', dom:st.ov.dom, hotel:['','','']}}); const X = build(st); return {...r, X, nm:autoName(st, X)}});
+}
+function recCards(){
+  return `<div class="card">${head('★', `โปรแกรมแนะนำ: ${esc(C.D.n)}`, 'ระบบจัดให้ 3 แบบจากราคาและวันเดินทางที่ใส่ไว้ กด "ใช้โปรแกรมนี้" แล้วปรับต่อได้ทุกจุด')}
+  <div class="g3">${recPrograms().map(r => {const c = r.X.cost, [cls, txt] = status(c, S.fin), hl = [];
+    r.X.plan.forEach((p,i) => ['am','pm','ev'].forEach(k => {const a = r.X.D.act[p[k]]; if (a && !hl.includes(a) && slotsFor(r.X.di.types[i], r.X.flight).includes(k)) hl.push(a)}));
+    const hs = [...new Set(r.X.nightHotels.filter(Boolean))];
+    return `<div class="opt"><span class="rank">${esc(r.t)}</span><h3>${esc(r.nm.name)}</h3><div class="meta">${esc(r.d)}</div>
+    <ul class="hlist">${hl.slice(0,5).map(a => `<li>${esc(a[0])}</li>`).join('')}</ul>
+    <div class="meta">บิน ${esc(r.X.flight.A.n)} · พัก ${hs.map(h => esc(h[0]) + ' (' + stars(h[2]) + ')').join(', ')}</div>
+    <div class="meta">ต้นทุน ${fmt(c.cost)} บ./ท่าน · ราคาแนะนำ <b>${fmt(r100(c.tgt))}</b></div>
+    <p><span class="pill ${cls}">ที่ราคา ${fmt(c.price)}: ${c.profit >= 0 ? 'กำไร' : 'ขาดทุน'} ${pf(c.margin)}</span></p>
+    <button class="btn p" data-rec="${r.k}">ใช้โปรแกรมนี้</button></div>`}).join('')}</div></div>`;
+}
+
 /* ---------- ขั้นที่ 1 ---------- */
 function v1(){
   const D = C.D, di = C.di, durs = [4,5,6,7,8,9,10,12];
   return `<div class="card">${head(1, 'ข้อมูลทริป', 'ตั้งชื่อ เลือกต้นทาง–ปลายทาง ราคาต่อท่าน จำนวนคน และวันเดินทาง')}
-  <div class="g2"><div><label class="lbl" for="f_name">ชื่อโปรแกรม</label><input class="inp" id="f_name" data-k="name" value="${esc(S.name)}" placeholder="เช่น สเปนพรีเมียม ฟุตบอล & ช้อปปิ้ง"></div>
-  <div><label class="lbl" for="f_client">ชื่อลูกค้า / กลุ่ม</label><input class="inp" id="f_client" data-k="client" value="${esc(S.client)}" placeholder="เช่น กลุ่มคุณสมชาย"></div></div>
+  <label class="lbl" for="f_name">ชื่อโปรแกรม <span class="hint">(ระบบตั้งให้อัตโนมัติตามปลายทางและสไตล์ แก้เองได้)</span></label>
+  <div class="row"><input class="inp" id="f_name" data-k="name" value="${esc(S.name)}" style="flex:1 1 260px;font:700 1.2rem Prompt"><button class="btn" data-a="rename">คิดชื่อใหม่</button></div>
+  <p class="hint" style="margin:6px 0 0">${esc(C.tag)}</p>
   <label class="lbl" for="f_origin">1. สถานที่ต้นทาง (นัดพบลูกค้า)</label>
   <select class="inp" id="f_origin" data-k="origin">${ORIGINS.map(o => `<option value="${o.id}" ${o.id === S.origin ? 'selected' : ''}>${o.n}${o.add ? ` (+ตั๋วในประเทศ ~${fmt(o.add)} บาท)` : ''}</option>`).join('')}</select>
   <label class="lbl">2. สถานที่ปลายทาง</label>
@@ -381,7 +466,7 @@ function v1(){
   <div class="g2"><div><label class="hint" for="f_start">วันออกเดินทาง</label><input type="date" class="inp" id="f_start" data-k="start" value="${S.start}"></div><div><label class="hint" for="f_end">วันเดินทางกลับถึงไทย</label><input type="date" class="inp" id="f_end" data-k="end" value="${S.end}"></div></div>
   <div class="row" style="margin-top:10px"><span class="hint">เลือกเร็ว:</span>${durs.map(n => `<button class="chip ${di.N === n ? 'on' : ''}" data-dur="${n}">${n} วัน</button>`).join('')}</div>
   <div class="note"><b>${di.N} วัน ${di.nights} คืน</b> · พักโรงแรม ${di.nights} คืน${di.flightNights ? ` · ค้างบนเครื่องบิน ${di.flightNights} คืน` : ''} · ${thDate(S.start)} – ${thDate(S.end)}</div>
-  ${di.warn ? `<div class="note bad">${esc(di.warn)}</div>` : ''}</div>`;
+  ${di.warn ? `<div class="note bad">${esc(di.warn)}</div>` : ''}</div>${recCards()}`;
 }
 
 /* ---------- ขั้นที่ 2 ---------- */
@@ -433,63 +518,101 @@ function v4(){
   const D = C.D, di = C.di, tiers = [['auto','อัตโนมัติตามงบ'],['3','3★'],['4','4★'],['5','5★'],['6','ลักชัวรี 5★+']];
   return `<div class="card">${head(4, 'เลือกโรงแรม', `ราคาต่อห้องพักคู่ต่อคืน (ประมาณการ) · งบโรงแรมต่อท่าน ${fmt(C.B.hotel)} บาท`)}
   <div class="row"><span class="hint">ระดับโรงแรม:</span>${tiers.map(([k,n]) => `<button class="chip ${String(S.tier) === k ? 'on' : ''}" data-tier="${k}">${n}</button>`).join('')}</div>
-  ${D.cities.length > 1 ? `<div class="note"><b>แบ่งจำนวนคืน</b> (รวม ${di.nights} คืน)<div class="row" style="margin-top:8px">${D.cities.map((c,i) => `<span>${esc(c)}</span><div class="stepper"><button data-split="${i}" data-v="-1" aria-label="ลดคืน">−</button><input class="inp" readonly value="${di.split[i]}" aria-label="จำนวนคืน ${esc(c)}"><button data-split="${i}" data-v="1" aria-label="เพิ่มคืน">+</button></div>`).join('')}</div></div>` : ''}</div>
-  ${D.cities.map((city,c) => {const H = C.HR[c], cur = C.hotels[c], n = di.split[c]; return n ? `<div class="card"><h3>${esc(city)} · ${n} คืน · เช็กอิน ${thShort(checkIn(C, c))}</h3>
+  ${di.seq.length > 1 ? `<div class="note"><b>แบ่งจำนวนคืนตามเส้นทาง</b> (รวม ${di.nights} คืน)<div class="row" style="margin-top:8px">${di.seq.map((c,i) => `<span>${i + 1}. ${esc(D.cities[c])}</span><div class="stepper"><button data-split="${i}" data-v="-1" aria-label="ลดคืน">−</button><input class="inp" readonly value="${di.split[i]}" aria-label="จำนวนคืน ${esc(D.cities[c])}"><button data-split="${i}" data-v="1" aria-label="เพิ่มคืน">+</button></div>`).join('')}</div></div>` : ''}
+  <p class="hint">เลือกโรงแรมหลักของแต่ละเมืองที่นี่ ถ้าต้องการเปลี่ยนโรงแรมเฉพาะบางคืน ไปที่ขั้นที่ 5 แล้วเลือกที่แถว "เข้าที่พัก" ของวันนั้น</p></div>
+  ${D.cities.map((city,c) => {const H = C.HR[c], cur = C.hotels[c], n = di.cityNights[c]; return n ? `<div class="card"><h3>${esc(city)} · ${n} คืน · เช็กอิน ${thShort(checkIn(C, c))}</h3>
   <div class="g3">${H.rec.map((h,i) => hotelCard(h, i, cur && cur[0] === h[0], c, n)).join('')}</div>
   ${H.rest.length ? `<details class="more"><summary>ดูโรงแรมที่เหลือ (${H.rest.length} รายการ)</summary><div class="scroll"><table><thead><tr><th>โรงแรม</th><th>ระดับ</th><th class="n">บาท/ห้อง/คืน</th><th></th></tr></thead><tbody>${H.rest.map(h => `<tr class="${cur && cur[0] === h[0] ? 'sel' : ''}"><td>${esc(h[0])}<br><span class="hint">${esc(h[3])} · ${hotelLinks(S, C, h, checkIn(C, c), n)}</span></td><td>${stars(h[2])}</td><td class="n">${fmt(h[4])}</td><td><button class="btn s" data-ht="${c}" data-name="${esc(h[0])}">${cur && cur[0] === h[0] ? '✓' : 'เลือก'}</button></td></tr>`).join('')}</tbody></table></div></details>` : ''}
   <label class="lbl" for="ovh_${c}">ราคาจริงที่เช็กได้ ${esc(cur ? cur[0] : '')} (บาท/ห้อง/คืน)</label><input class="inp" id="ovh_${c}" data-k="ov.hotel.${c}" inputmode="numeric" value="${esc(S.ov.hotel[c])}" placeholder="ประมาณการ ${cur ? fmt(cur[4]) : ''}"></div>` : ''}).join('')}`;
 }
 
 /* ---------- ขั้นที่ 5 ---------- */
-function timeline(i){
-  const {D, di, flight:fl} = C, t = di.types[i], p = C.plan[i] || {}, org = origin(S), f = S.fin;
-  const city = di.dayCity[i] != null ? D.cities[di.dayCity[i]] : '', hotel = di.dayCity[i] != null && C.hotels[di.dayCity[i]] ? C.hotels[di.dayCity[i]][0] : '';
-  const rows = [], R = (tm, x) => rows.push(`<div class="t">${tm}</div><div class="x">${x}</div>`);
+function hotelGroups(){
+  const out = []; C.nightHotels.forEach((h,k) => {if (!h) return; const l = out[out.length - 1]; if (l && l.h === h) l.n++; else out.push({h, n:1, city:C.di.nightCity[k], k})});
+  return out;
+}
+function sched(i){
+  const {D, di, flight:fl} = C, t = di.types[i], p = C.plan[i] || {}, org = origin(S), f = S.fin, g = G(D.id);
+  const o = {rows:[], km:0, min:0, maxLeg:0, stops:0, warn:[]};
+  const R = (m, x, cls = '') => o.rows.push([typeof m === 'number' ? HM(m) : m, x, cls]);
+  const city = di.dayCity[i] ?? 0, k = C.nightOf[i], kp = C.prevNight[i], hotel = k != null ? C.nightHotels[k] : null;
   const air = fl.A.n + (fl.direct ? ' (บินตรง)' : ` (ต่อเครื่องที่ ${fl.via})`);
-  const meet = addTime(fl.depOut, -f.meetHours - (org.add ? org.h + 1.5 : 0)).t;
-  const actSel = s => {const r = rankActs(C, i, s), v = p[s] ?? -1, a = D.act[v];
-    return `<b>${SLOT_N[s]}:</b> ${a ? esc(a[0]) : v === -2 ? 'กิจกรรมต่อเนื่องจากช่วงเช้า' : 'อิสระ / พักผ่อนตามอัธยาศัย'}${a && a[3] ? `<span class="c">${fmt(a[3])} บ./ท่าน</span>` : ''}${a && a[5] ? `<br><span class="hint">${esc(a[5])}</span>` : ''}
-    <select class="inp noprint" data-slot="${i}.${s}" aria-label="เลือก${SLOT_N[s]} วันที่ ${i+1}"><option value="-1" ${v === -1 ? 'selected' : ''}>อิสระ / พักผ่อน</option>${s === 'pm' ? `<option value="-2" ${v === -2 ? 'selected' : ''}>ต่อเนื่องจากช่วงเช้า (กิจกรรมเต็มวัน)</option>` : ''}${optList(r.rec, r.rest, v, x => `<option value="${x.idx}" ${x.idx === v ? 'selected' : ''}>${esc(x.a[0])} · ${STYLE_C[x.a[2]].n.split(' ')[0]} · ${x.a[3] ? fmt(x.a[3]) + ' บ.' : 'ฟรี'}${r.used && r.used.has(x.idx) ? ' (ใช้แล้ว)' : ''}</option>`)}</select>`};
-  const restSel = s => {const r = rankRest(C, i, s), v = p[s] ?? -1, x0 = D.rest[v];
-    return `<b>${SLOT_N[s]}:</b> ${x0 ? esc(x0[0]) + ` <span class="hint">(${esc(x0[3])})</span>` : 'ไม่ระบุ'}${x0 ? `<span class="c">${fmt(x0[4])} บ./ท่าน</span>` : ''}
-    <select class="inp noprint" data-slot="${i}.${s}" aria-label="เลือกร้าน${SLOT_N[s]} วันที่ ${i+1}">${optList(r.rec, r.rest, v, x => `<option value="${x.idx}" ${x.idx === v ? 'selected' : ''}>${esc(x.r[0])} · ${esc(x.r[3])} · ${fmt(x.r[4])} บ.</option>`)}</select>`};
-  const sl = slotsFor(t, fl);
-  const has = s => sl.includes(s);
+  const apIn = g ? g.ap : null, apOut = g ? (g.ap2 || g.ap) : null;
+  const sl = slotsFor(t, fl), has = x => sl.includes(x);
+  let pos = null, now = 0;
+  const go = (to, label) => {
+    const r = road(pos, to); pos = to || pos; if (!r.min) return;
+    o.km += r.km; o.min += r.min; o.maxLeg = Math.max(o.maxLeg, r.min);
+    R(now, `<span class="leg">นั่งรถ${label ? 'สู่ ' + esc(label) : ''} (${dur(r.min)} / ${r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)} กม.)${r.est ? ' · ประมาณการ' : ''}</span>`, 'lg');
+    if (r.min > 120){
+      const n = Math.ceil(r.min / 110) - 1, seg = r.min / (n + 1);
+      for (let j = 1; j <= n; j++){ R(now + seg * j + 25 * (j - 1), `<span class="stop">แวะจุดพักรถ 25 นาที · เข้าห้องน้ำ ยืดเส้นยืดสาย ซื้อของว่าง${D.stopName ? ' · ' + esc(D.stopName) : ''}</span>`, 'st'); o.stops++; }
+      now += 25 * n;
+    }
+    now += r.min;
+  };
+  const actHtml = s => {const r = rankActs(C, i, s), v = p[s] ?? -1, a = D.act[v];
+    return `<b>${SLOT_N[s]}:</b> ${a ? esc(a[0]) : v === -2 ? 'กิจกรรมต่อเนื่องจากช่วงเช้า' : 'อิสระ / พักผ่อนตามอัธยาศัย'}${a && a[3] ? `<span class="c">${fmt(a[3])} บ./ท่าน</span>` : ''}${a ? `<br><span class="hint">${a[5] ? esc(a[5]) + ' · ' : ''}ใช้เวลา ~${dur(a[4] * 60)}</span>` : ''}
+    <select class="inp noprint" data-slot="${i}.${s}" aria-label="เลือก${SLOT_N[s]} วันที่ ${i+1}"><option value="-1" ${v === -1 ? 'selected' : ''}>อิสระ / พักผ่อน</option>${s === 'pm' ? `<option value="-2" ${v === -2 ? 'selected' : ''}>ต่อเนื่องจากช่วงเช้า (กิจกรรมเต็มวัน)</option>` : ''}${optList(r.rec, r.rest, v, x => `<option value="${x.idx}" ${x.idx === v ? 'selected' : ''}>${esc(x.a[0])} · ${STYLE_C[x.a[2]].n.split(' ')[0]} · ${x.a[3] ? fmt(x.a[3]) + ' บ.' : 'ฟรี'} · ห่างที่พัก ${Math.round(x.km)} กม.${r.used.has(x.idx) ? ' (ใช้แล้ว)' : ''}</option>`)}</select>`};
+  const restHtml = s => {const r = rankRest(C, i, s), v = p[s] ?? -1, x0 = D.rest[v], bud = C.mealB[s];
+    const diff = x0 ? x0[4] - bud : 0, tag = !x0 ? '' : Math.abs(diff) <= bud * .15 ? '<span class="pill ok">พอดีงบ</span>' : diff > 0 ? `<span class="pill warn">เกินงบ +${fmt(diff)}</span>` : `<span class="pill">ต่ำกว่างบ −${fmt(-diff)}</span>`;
+    return `<b>${SLOT_N[s]}:</b> ${x0 ? esc(x0[0]) + ` <span class="hint">(${esc(x0[3])})</span>` : 'ไม่ระบุ'}${x0 ? `<span class="c">${fmt(x0[4])} บ./ท่าน</span>` : ''}<br><span class="hint noprint">งบมื้อนี้ ~${fmt(bud)} บ./ท่าน</span> ${tag}
+    <select class="inp noprint" data-slot="${i}.${s}" aria-label="เลือกร้าน${SLOT_N[s]} วันที่ ${i+1}">${optList(r.rec, r.rest, v, x => `<option value="${x.idx}" ${x.idx === v ? 'selected' : ''}>${esc(x.r[0])} · ${esc(x.r[3])} · ${fmt(x.r[4])} บ.${x.km >= 1 ? ' · ' + Math.round(x.km) + ' กม.' : ''}</option>`)}</select>`};
+  const hotelHtml = () => {const c = di.nightCity[k], H = C.HR[c];
+    return `พักค้างคืนที่ <b>${esc(hotel[0])}</b> <span class="hint">(${stars(hotel[2])} หรือเทียบเท่า · ${fmt(C.nightPrice[k])} บ./ห้อง/คืน)</span>
+    <select class="inp noprint" data-night="${k}" aria-label="เลือกโรงแรมคืนที่ ${k+1}">${optList(H.rec.map(h => ({h})), H.rest.map(h => ({h})), hotel[0], x => `<option value="${esc(x.h[0])}" ${x.h[0] === hotel[0] ? 'selected' : ''}>${esc(x.h[0])} · ${stars(x.h[2])} · ${fmt(x.h[4])} บ./ห้อง/คืน</option>`)}</select>`};
+  const doAct = s => {const v = p[s] ?? -1, a = D.act[v]; if (v === -2) return; if (s === 'ev') now = Math.max(now, 17 * 60); if (a) go(where(D, 'act', a, city), a[0]); R(now, actHtml(s)); if (a) now += a[4] * 60};
+  const doMeal = s => {const r = D.rest[p[s]]; now = Math.max(now, s === 'lunch' ? 690 : 1110); if (r) go(where(D, 'r', r, city), r[0]); R(now, restHtml(s)); now += s === 'lunch' ? 75 : 90};
+  const checkin = () => {if (!hotel) return; go(nightPos(C, k), hotel[0]); R(now, `เช็กอินเข้าที่พัก <b>${esc(hotel[0])}</b>`); now += 45};
+  const sleep = () => {if (!hotel) return; if (now > 1350) o.warn.push('กำหนดการวันนี้เลิกดึกเกิน 22:30 น. ควรลดกิจกรรม'); go(nightPos(C, k), hotel[0]); R(now, hotelHtml())};
   if (t === 'departN' || t === 'departD'){
-    if (org.add) R(meet, `นัดพบที่ ${esc(org.n)} เช็กอินเที่ยวบินในประเทศสู่กรุงเทพฯ`);
-    R(org.add ? addTime(fl.depOut, -f.meetHours).t : meet, `<b>นัดพบคณะ</b> ณ ${org.add ? 'สนามบินสุวรรณภูมิ' : esc(org.n)} อาคารผู้โดยสารขาออก ชั้น 4 เคาน์เตอร์ ${esc(fl.A.n)} พบหัวหน้าทัวร์ รับเอกสารการเดินทาง และบรีฟข้อมูลทริป`);
-    R(fl.depOut, `<b>ออกเดินทาง</b> สู่${esc(D.cities[0])} โดย ${esc(air)}${t === 'departN' ? (fl.depOut < '12:00' ? ' (หลังเที่ยงคืน = เช้ามืดของวันที่ 2)' : '') + '<br>พักค้างคืนบนเครื่องบิน' : ''}`);
+    const meet = toMin(fl.depOut) - f.meetHours * 60;
+    if (org.add) R(meet - (org.h + 1.5) * 60, `นัดพบที่ ${esc(org.n)} เช็กอินเที่ยวบินในประเทศสู่กรุงเทพฯ`);
+    R(meet, `<b>นัดพบคณะ</b> ณ ${org.add ? 'สนามบินสุวรรณภูมิ' : esc(org.n)} ชั้น 4 เคาน์เตอร์สายการบิน ${esc(fl.A.n)} เจ้าหน้าที่และหัวหน้าทัวร์คอยต้อนรับ อำนวยความสะดวกด้านเอกสารและสัมภาระ`);
+    R(fl.depOut, `<b>ออกเดินทาง</b>สู่${esc(D.cities[di.seq[0]])} โดย ${esc(air)}${t === 'departN' ? (fl.depOut < '12:00' ? ' (หลังเที่ยงคืน = เช้ามืดของวันที่ 2)' : '') + '<br>พักค้างคืนบนเครื่องบิน' : ''}`);
     if (t === 'departD'){
-      R(fl.arrOut.t, `<b>เดินทางถึง${esc(D.cities[0])}</b> ผ่านพิธีตรวจคนเข้าเมือง พบไกด์ท้องถิ่น นำคณะขึ้นรถสู่โรงแรม เช็กอิน`);
-      if (has('dinner')) R('19:00', restSel('dinner'));
-      R('21:00', `พักผ่อนที่ <b>${esc(hotel)}</b>`);
+      R(fl.arrOut.t, `<b>ถึงสนามบิน${esc(D.cities[city])}</b> ผ่านพิธีตรวจคนเข้าเมืองและศุลกากร พบไกด์ท้องถิ่น${D.tz ? ` <span class="hint">(เวลาท้องถิ่น${D.tz < 0 ? 'ช้ากว่า' : 'เร็วกว่า'}ไทย ${Math.abs(D.tz)} ชม.)</span>` : ''}`);
+      now = toMin(fl.arrOut.t) + 75; pos = apIn; checkin(); if (has('dinner')) doMeal('dinner'); sleep();
     }
   } else if (t === 'arrive'){
-    R(fl.arrOut.t, `<b>เดินทางถึง${esc(D.cities[0])}</b> ผ่านพิธีตรวจคนเข้าเมืองและศุลกากร พบไกด์ท้องถิ่น นำคณะขึ้นรถ`);
-    const sl2 = slotsFor('arrive', fl);
-    if (sl2.includes('am')) R('10:00', actSel('am'));
-    if (sl2.includes('lunch')) R('12:30', restSel('lunch'));
-    if (sl2.includes('pm')) R(fl.arrOut.t > '12:30' ? addTime(fl.arrOut.t, 1.5).t : '14:00', actSel('pm'));
-    R('17:30', `เช็กอินเข้าที่พัก <b>${esc(hotel)}</b>`); R('19:00', restSel('dinner'));
+    R(fl.arrOut.t, `<b>ถึงสนามบิน${esc(D.cities[city])}</b> ผ่านพิธีตรวจคนเข้าเมืองและศุลกากร พบไกด์ท้องถิ่น${D.tz ? ` <span class="hint">(เวลาท้องถิ่น${D.tz < 0 ? 'ช้ากว่า' : 'เร็วกว่า'}ไทย ${Math.abs(D.tz)} ชม.)</span>` : ''}`);
+    now = toMin(fl.arrOut.t) + 75; pos = apIn;
+    if (has('am')) doAct('am'); if (has('lunch')) doMeal('lunch'); if (has('pm')) doAct('pm');
+    checkin(); doMeal('dinner'); sleep();
   } else if (t === 'full'){
-    R('07:00', 'อาหารเช้าที่โรงแรม');
-    if (di.change[i]) R('08:00', `เช็กเอาท์ <b>${esc(D.inter.t || 'เดินทางสู่' + city)}</b>`);
-    R('09:00', actSel('am')); R('12:30', restSel('lunch')); R('14:00', actSel('pm'));
-    if (has('ev')) R('17:30', actSel('ev'));
-    R('19:30', restSel('dinner')); R('21:00', `พักผ่อนที่ <b>${esc(hotel)}</b>`);
+    R('07:00', 'รับประทานอาหารเช้า ณ ห้องอาหารของโรงแรม'); now = 510; pos = nightPos(C, kp);
+    if (di.change[i]){
+      const mode = g ? g.inter : '';
+      if (mode === 'coach'){ R(now, `เช็กเอาท์ ${esc(D.inter.t)}`); go(g.c[city], D.cities[city]); }
+      else { R(now, `เช็กเอาท์ ${esc(D.inter.t)}`); now += g ? (g.interMin || 150) + 45 : 180; pos = g ? g.c[city] : null; R(now, `ถึง${esc(D.cities[city])}`); }
+    }
+    const night = has('ev') && D.act[p.ev] && /แสงเหนือ|Aurora/i.test(D.act[p.ev][0]);
+    doAct('am'); doMeal('lunch'); doAct('pm');
+    if (night){ doMeal('dinner'); now = Math.max(now, 1230); doAct('ev'); go(nightPos(C, k), hotel && hotel[0]); R(now, hotelHtml()); }
+    else { if (has('ev')) doAct('ev'); doMeal('dinner'); sleep(); }
   } else if (t === 'flyback' || t === 'flyhome'){
-    R('07:00', 'อาหารเช้าที่โรงแรม เช็กเอาท์ นำสัมภาระขึ้นรถ');
-    if (has('am')) R('09:00', actSel('am'));
-    if (has('lunch')) R('12:00', restSel('lunch'));
-    R(addTime(fl.depBack, -3.5).t, `เดินทางสู่สนามบิน${D.cur === 'EUR' || D.cur === 'CHF' ? ' ทำคืนภาษี (VAT Refund)' : ''} เช็กอินเที่ยวบินกลับ`);
+    R('07:00', 'รับประทานอาหารเช้า ณ ห้องอาหารของโรงแรม พร้อมเช็กเอาท์'); now = 510; pos = nightPos(C, kp);
+    if (has('am')) doAct('am'); if (has('lunch')) doMeal('lunch');
+    const due = toMin(fl.depBack) - 180; if (now < due - 60) now = due - (road(pos, apOut).min || 30) - 25;
+    go(apOut, 'สนามบิน'); R(now, `ถึงสนามบิน เช็กอินเที่ยวบินกลับ${D.cur === 'EUR' || D.cur === 'CHF' || D.cur === 'GBP' ? ' และทำคืนภาษี (VAT Refund)' : ''}`);
+    if (now > toMin(fl.depBack) - 150) o.warn.push('เวลาก่อนขึ้นเครื่องน้อยเกินไป ควรตัดกิจกรรมช่วงเช้า');
     R(fl.depBack, `<b>ออกเดินทางกลับ</b>สู่ประเทศไทย โดย ${esc(air)}${t === 'flyback' ? '<br>พักค้างคืนบนเครื่องบิน' : ''}`);
     if (t === 'flyhome') homeRows(R, fl, org);
   } else if (t === 'home') homeRows(R, fl, org);
-  return rows.join('');
+  if (o.min > 300) o.warn.push(`วันนี้นั่งรถรวม ${dur(o.min)} เกิน 5 ชม. ควรเลือกกิจกรรมที่ใกล้กว่า`);
+  return o;
 }
 function homeRows(R, fl, org){
-  R(fl.arrBack.t, `<b>เดินทางถึงสนามบินสุวรรณภูมิ</b>${org.add ? ` ต่อเที่ยวบินในประเทศสู่${esc(org.n)}` : ''}`);
-  R(addTime(fl.arrBack.t, org.add ? 3 : 1).t, `<b>ส่งลูกค้าที่${esc(org.add ? org.n : 'สนามบิน')}</b> โดยสวัสดิภาพ พร้อมความประทับใจ`);
+  R(fl.arrBack.t, `<b>ถึงสนามบินสุวรรณภูมิ</b> โดยสวัสดิภาพ${org.add ? ` แล้วต่อเที่ยวบินในประเทศสู่${esc(org.n)}` : ''}`);
+  R(HM(toMin(fl.arrBack.t) + (org.add ? 180 : 45)), `<b>ส่งลูกค้าที่${esc(org.add ? org.n : 'สนามบิน')}</b> พร้อมความประทับใจ`);
+}
+function timeline(i, o){
+  o = o || sched(i);
+  return o.rows.map(([t,x,c]) => `<div class="t">${t}</div><div class="x ${c}">${x}</div>`).join('');
+}
+function dayStat(o){
+  if (!o.km) return '';
+  return `<p class="dstat">เดินทางวันนี้ ~${Math.round(o.km)} กม. · บนรถรวม ${dur(o.min)} · ช่วงยาวสุด ${dur(o.maxLeg)}${o.stops ? ` · <b>แทรกจุดพักแล้ว ${o.stops} จุด</b>` : ''}</p>${o.warn.map(w => `<div class="note bad noprint">${esc(w)}</div>`).join('')}`;
 }
 function dayCost(i){
   const p = C.plan[i] || {}; let s = 0;
@@ -497,10 +620,13 @@ function dayCost(i){
   return s;
 }
 function v5(){
-  const di = C.di;
-  return `<div class="card">${head(5, 'กำหนดการ & ร้านอาหาร', 'ตั้งแต่นัดพบจนส่งลูกค้าถึงบ้าน ทุกช่องเปลี่ยนได้ (★ = แนะนำ 3 อันดับแรก)')}
-  <div class="row noprint"><button class="btn p" data-a="replan">จัดโปรแกรมอัตโนมัติใหม่ตามสไตล์</button><span class="hint">เปลี่ยนสไตล์ในขั้นที่ 2 แล้วกดปุ่มนี้</span></div></div>
-  <div class="card">${di.types.map((t,i) => `<div class="day"><h3>วันที่ ${i + 1} <span class="hint">${thDate(addDays(S.start, i))}</span>${di.dayCity[i] != null ? `<span class="pill">${esc(C.D.cities[di.dayCity[i]])}</span>` : ''}${dayCost(i) ? `<span class="hint">อาหาร+กิจกรรม ${fmt(dayCost(i))} บ./ท่าน</span>` : ''}</h3><div class="tl">${timeline(i)}</div></div>`).join('')}</div>`;
+  const di = C.di, all = di.types.map((t,i) => sched(i));
+  const km = all.reduce((a,o) => a + o.km, 0), mn = all.reduce((a,o) => a + o.min, 0), st = all.reduce((a,o) => a + o.stops, 0), wn = all.reduce((a,o) => a + o.warn.length, 0);
+  return `<div class="card">${head(5, 'กำหนดการ & ร้านอาหาร', 'ตั้งแต่นัดพบจนส่งลูกค้าที่สนามบิน · เลือกกิจกรรม ร้านอาหารทุกมื้อ และโรงแรมรายคืนได้ (★ = แนะนำ 3 อันดับแรก)')}
+  <div class="kpi"><div><small>ระยะทางบนรถทั้งทริป</small><b>~${fmt(km)} กม.</b></div><div><small>เวลานั่งรถรวม</small><b>${dur(mn)}</b></div><div><small>จุดแวะพักที่แทรกให้</small><b>${st} จุด</b></div><div><small>ข้อควรปรับ</small><b style="color:var(--${wn ? 'bad' : 'ok'})">${wn ? wn + ' รายการ' : 'ไม่มี'}</b></div></div>
+  <p class="hint">กติกา: นั่งรถต่อเนื่องไม่เกิน 2 ชม. ถ้าเกินระบบแทรกจุดพักให้อัตโนมัติ · งบอาหารต่อมื้อคำนวณจากสัดส่วนงบในขั้นที่ 2 (มื้อกลางวัน ~${fmt(C.mealB.lunch)} / มื้อค่ำ ~${fmt(C.mealB.dinner)} บ./ท่าน)</p>
+  <div class="row noprint"><button class="btn p" data-a="replan">จัดโปรแกรมอัตโนมัติใหม่ (เส้นทางสั้นที่สุด)</button></div></div>
+  <div class="card">${di.types.map((t,i) => `<div class="day"><h3>วันที่ ${i + 1} <span class="hint">${thDate(addDays(S.start, i))}</span>${di.dayCity[i] != null ? `<span class="pill">${esc(C.D.cities[di.dayCity[i]])}</span>` : ''}${dayCost(i) ? `<span class="hint">อาหาร+กิจกรรม ${fmt(dayCost(i))} บ./ท่าน</span>` : ''}</h3>${dayStat(all[i])}<div class="tl">${timeline(i, all[i])}</div></div>`).join('')}</div>`;
 }
 
 /* ---------- ขั้นที่ 6 ---------- */
@@ -554,7 +680,7 @@ function v6(){
 /* ---------- ขั้นที่ 7 ---------- */
 function inclusions(){
   const c = C.cost, f = S.fin, D = C.D;
-  const inc = [`ตั๋วเครื่องบินไป–กลับ ชั้นประหยัด ${C.flight.A.n}`, ...C.hotels.map((h,i) => h && C.di.split[i] ? `ที่พัก ${h[0]} (${stars(h[2])}) ${C.di.split[i]} คืน พักห้องละ 2 ท่าน` : '').filter(Boolean),
+  const inc = [`ตั๋วเครื่องบินไป–กลับ ชั้นประหยัด ${C.flight.A.n}`, ...hotelGroups().map(g => `ที่พัก ${g.h[0]} (${stars(g.h[2])} หรือเทียบเท่า) ${g.n} คืน พักห้องละ 2 ท่าน`),
     `อาหารตามรายการ (เช้า ${C.di.nights} มื้อ กลางวัน ${c.nL} มื้อ ค่ำ ${c.nD} มื้อ)`, 'ค่าเข้าชมและกิจกรรมตามรายการ', `${c.veh}ปรับอากาศตลอดการเดินทาง`, 'ไกด์ท้องถิ่น และหัวหน้าทัวร์ผู้ชำนาญจากประเทศไทย',
     D.visa.p ? `ค่าธรรมเนียมวีซ่า/เข้าประเทศ (${D.visa.t})` : '', 'ประกันการเดินทางระหว่างประเทศ', f.tipsInclude ? 'ค่าทิปไกด์และคนขับรถ' : '', 'ของที่ระลึก ซิมการ์ดอินเทอร์เน็ต น้ำดื่ม'].filter(Boolean);
   const exc = ['ค่าใช้จ่ายส่วนตัว เช่น ค่าโทรศัพท์ มินิบาร์ ซักรีด', 'ค่าน้ำหนักกระเป๋าเกินกำหนดของสายการบิน', f.tipsInclude ? '' : 'ค่าทิปไกด์และคนขับรถ', 'ค่าอาหารและกิจกรรมนอกเหนือรายการ', 'ค่าพักเดี่ยวและค่าอัปเกรดที่นั่ง (ดูตารางราคา)', 'ค่าทำหนังสือเดินทาง'].filter(Boolean);
@@ -565,13 +691,13 @@ function v7(){
   const hl = []; C.plan.forEach((p,i) => ['am','pm','ev'].forEach(k => {const a = D.act[p[k]]; if (a && slotsFor(di.types[i], C.flight).includes(k) && !hl.includes(a)) hl.push(a)}));
   const due = addDays(S.start, -f.balanceDays);
   return `<div class="card noprint"><div class="row"><button class="btn p" data-a="print">พิมพ์ / บันทึกเป็น PDF</button><button class="btn" data-a="copytext">คัดลอกข้อความสรุป (ส่ง LINE)</button><button class="btn" data-a="copylink">คัดลอกลิงก์โปรแกรม</button><button class="btn c" data-a="save">บันทึกโปรแกรม</button></div><p class="hint">หน้านี้คือเอกสารสำหรับลูกค้า ไม่แสดงต้นทุนและกำไร</p></div>
-  <article class="client"><div class="hero"><img src="img/dest-${D.id}.jpg" alt="" onerror="this.remove()"><div class="ov"><p>${esc(S.client || 'โปรแกรมทัวร์พิเศษ')}</p><h1>${esc(S.name || D.n)}</h1><p>${esc(D.flag)} ${esc(D.n)} · ${di.N} วัน ${di.nights} คืน · ${thDate(S.start)} – ${thDate(S.end)}</p></div></div>
+  <article class="client"><div class="hero"><img src="img/dest-${D.id}.jpg" alt="" onerror="this.remove()"><div class="ov"><p>${esc(C.tag)}</p><h1>${esc(S.name || D.n)}</h1><p>${esc(D.flag)} ${esc(D.n)} · ${di.N} วัน ${di.nights} คืน · ${thDate(S.start)} – ${thDate(S.end)}</p></div></div>
   <div class="cbody">
   <h2>ไฮไลต์ของทริป</h2><div class="hl">${hl.slice(0, 8).map(a => `<div><b>${esc(a[0])}</b><br><span class="hint">${esc(STYLE_C[a[2]].n)}</span></div>`).join('')}</div>
   ${S.styleNote ? `<p><b>ความต้องการพิเศษ:</b> ${esc(S.styleNote)}</p>` : ''}
   <h2>เที่ยวบิน</h2><p>${esc(C.flight.A.n)} · ${C.flight.direct ? 'บินตรง' : 'ต่อเครื่องที่ ' + C.flight.via}<br>ขาไป ${thShort(S.start)} ออก ${C.flight.depOut} ถึง ${C.flight.arrOut.t} (เวลาท้องถิ่น)<br>ขากลับ ออก ${C.flight.depBack} ถึงไทย ${C.flight.arrBack.t}</p>
-  <h2>ที่พัก</h2><ul>${C.hotels.map((h,i) => h && di.split[i] ? `<li><b>${esc(h[0])}</b> (${stars(h[2])}) · ${esc(D.cities[i])} ${di.split[i]} คืน</li>` : '').join('')}</ul>
-  <h2>กำหนดการเดินทาง</h2>${di.types.map((t,i) => `<div class="day"><h3>วันที่ ${i + 1} <span class="hint">${thDate(addDays(S.start, i))}</span></h3><div class="tl">${timeline(i).replace(/<select[\s\S]*?<\/select>/g, '').replace(/<span class="c">[\s\S]*?<\/span>/g, '')}</div></div>`).join('')}
+  <h2>ที่พัก</h2><ul>${hotelGroups().map(g => `<li><b>${esc(g.h[0])}</b> (${stars(g.h[2])} หรือเทียบเท่า) · ${esc(D.cities[g.city])} ${g.n} คืน · เช็กอิน ${thShort(addDays(S.start, C.nightOf.indexOf(g.k)))}</li>`).join('')}</ul>
+  <h2>กำหนดการเดินทาง</h2>${di.types.map((t,i) => `<div class="day"><h3>วันที่ ${i + 1} <span class="hint">${thDate(addDays(S.start, i))}</span></h3><div class="tl">${timeline(i).replace(/<span class="hint noprint">[\s\S]*?<\/span> (<span class="pill[^>]*>[\s\S]*?<\/span>)?/g, '').replace(/<select[\s\S]*?<\/select>/g, '').replace(/<span class="c">[\s\S]*?<\/span>/g, '')}</div></div>`).join('')}
   <h2>อัตราค่าบริการ</h2><div class="scroll"><table class="ptab"><tbody>
   <tr><td>ราคาต่อท่าน (พักห้องคู่)</td><td class="n">${fmt(c.price)} บาท</td></tr>
   <tr><td>พักเดี่ยว เพิ่ม</td><td class="n">${fmt(r100(c.ss))} บาท</td></tr>
@@ -588,7 +714,7 @@ const VIEWS = [v1, v2, v3, v4, v5, v6, v7];
 /* ---------- บันทึก / โหลด ---------- */
 const progs = () => store.get(LS.progs, []);
 function saveProg(){
-  if (!S.name.trim()){ S.step = 1; render(); toast('กรุณาตั้งชื่อโปรแกรมก่อนบันทึก'); $('#f_name')?.focus(); return; }
+  if (!S.name.trim()){ S.nameAuto = true; render(true); }
   const list = progs(); S.ver = (S.ver || 0) + 1; S.savedAt = new Date().toISOString();
   if (!S.id) S.id = 'p' + Date.now().toString(36);
   const snap = {...JSON.parse(JSON.stringify(S)), summary:{dest:C.D.n, flag:C.D.flag, price:C.cost.price, margin:C.cost.margin, profit:C.cost.profit, days:C.di.N}};
@@ -599,7 +725,7 @@ function listModal(){
   const list = progs();
   modal(`<div class="row" style="justify-content:space-between"><h2>โปรแกรมที่บันทึกไว้ (${list.length})</h2><button class="btn s" data-a="close">ปิด</button></div>
   <div class="row" style="margin:10px 0"><button class="btn s" data-a="export">ส่งออกไฟล์ทั้งหมด (.json)</button><label class="btn s" style="display:inline-flex;align-items:center">นำเข้าไฟล์<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
-  ${list.length ? `<div class="scroll"><table><thead><tr><th>โปรแกรม</th><th>ปลายทาง / วันที่</th><th class="n">ราคา</th><th class="n">กำไร</th><th></th></tr></thead><tbody>${list.map(p => {const s = p.summary || {}; return `<tr><td><b>${esc(p.name)}</b> <span class="pill">V${p.ver}</span><br><span class="hint">${esc(p.client)} · บันทึก ${p.savedAt ? thShort(p.savedAt.slice(0,10)) : ''}</span></td><td>${esc(s.flag || '')} ${esc(s.dest || '')}<br><span class="hint">${thShort(p.start)} · ${s.days || ''} วัน · ${p.pax} ท่าน</span></td><td class="n">${fmt(s.price)}</td><td class="n"><span class="pill ${s.profit < 0 ? 'bad' : s.margin < (p.fin?.targetMargin ?? 15) ? 'warn' : 'ok'}">${pf(s.margin || 0)}</span></td><td><div class="row"><button class="btn s p" data-open="${p.id}">เปิด</button><button class="btn s" data-dup="${p.id}">ทำสำเนา</button><button class="btn s x" data-del="${p.id}">ลบ</button></div></td></tr>`}).join('')}</tbody></table></div>` : '<p class="note">ยังไม่มีโปรแกรมที่บันทึก กด "บันทึกโปรแกรม" ด้านบนเพื่อเก็บโปรแกรมปัจจุบัน</p>'}`);
+  ${list.length ? `<div class="scroll"><table><thead><tr><th>โปรแกรม</th><th>ปลายทาง / วันที่</th><th class="n">ราคา</th><th class="n">กำไร</th><th></th></tr></thead><tbody>${list.map(p => {const s = p.summary || {}; return `<tr><td><b>${esc(p.name)}</b> <span class="pill">V${p.ver}</span><br><span class="hint">บันทึก ${p.savedAt ? thShort(p.savedAt.slice(0,10)) : ''}</span></td><td>${esc(s.flag || '')} ${esc(s.dest || '')}<br><span class="hint">${thShort(p.start)} · ${s.days || ''} วัน · ${p.pax} ท่าน</span></td><td class="n">${fmt(s.price)}</td><td class="n"><span class="pill ${s.profit < 0 ? 'bad' : s.margin < (p.fin?.targetMargin ?? 15) ? 'warn' : 'ok'}">${pf(s.margin || 0)}</span></td><td><div class="row"><button class="btn s p" data-open="${p.id}">เปิด</button><button class="btn s" data-dup="${p.id}">ทำสำเนา</button><button class="btn s x" data-del="${p.id}">ลบ</button></div></td></tr>`}).join('')}</tbody></table></div>` : '<p class="note">ยังไม่มีโปรแกรมที่บันทึก กด "บันทึกโปรแกรม" ด้านบนเพื่อเก็บโปรแกรมปัจจุบัน</p>'}`);
   $('#imp').onchange = e => {const fl = e.target.files[0]; if (!fl) return; fl.text().then(t => {try{const d = JSON.parse(t), arr = Array.isArray(d) ? d : [d], list = progs(); arr.forEach(p => {if (p && p.destId){const i = list.findIndex(x => x.id === p.id); if (i >= 0) list[i] = p; else list.push(p)}}); store.set(LS.progs, list); listModal(); toast(`นำเข้า ${arr.length} โปรแกรมแล้ว`)}catch(err){toast('ไฟล์ไม่ถูกต้อง')}})};
 }
 function exportAll(){
@@ -618,7 +744,7 @@ function shareLink(){
 }
 function summaryText(){
   const c = C.cost, D = C.D, di = C.di;
-  return `✈️ ${S.name || D.n}\n${D.flag} ${D.n} ${di.N} วัน ${di.nights} คืน\n📅 ${thDate(S.start)} – ${thDate(S.end)}\n🛫 ${C.flight.A.n}\n🏨 ${C.hotels.filter(Boolean).map(h => h[0]).join(' / ')}\n\nไฮไลต์:\n${C.plan.flatMap((p,i) => ['am','pm','ev'].map(k => D.act[p[k]]).filter((a,j,arr) => a)).filter((a,i,arr) => arr.indexOf(a) === i).slice(0, 8).map(a => '• ' + a[0]).join('\n')}\n\n💰 ราคา ${fmt(c.price)} บาท/ท่าน (พักคู่)\nพักเดี่ยว +${fmt(r100(c.ss))}${c.bizUp != null ? `\nอัปเกรด Business +${fmt(r100(c.bizUp))}` : ''}${c.firstUp != null ? `\nอัปเกรด First +${fmt(r100(c.firstUp))}` : ''}${settings.company ? `\n\n${settings.company}${settings.phone ? ' โทร ' + settings.phone : ''}${settings.line ? ' LINE ' + settings.line : ''}` : ''}`;
+  return `✈️ ${S.name || D.n}\n${C.tag}\n${D.flag} ${D.n} ${di.N} วัน ${di.nights} คืน\n📅 ${thDate(S.start)} – ${thDate(S.end)}\n🛫 ${C.flight.A.n}\n🏨 ${hotelGroups().map(g => g.h[0] + ' ' + g.n + ' คืน').join(' / ')}\n\nไฮไลต์:\n${C.plan.flatMap((p,i) => ['am','pm','ev'].map(k => D.act[p[k]]).filter((a,j,arr) => a)).filter((a,i,arr) => arr.indexOf(a) === i).slice(0, 8).map(a => '• ' + a[0]).join('\n')}\n\n💰 ราคา ${fmt(c.price)} บาท/ท่าน (พักคู่)\nพักเดี่ยว +${fmt(r100(c.ss))}${c.bizUp != null ? `\nอัปเกรด Business +${fmt(r100(c.bizUp))}` : ''}${c.firstUp != null ? `\nอัปเกรด First +${fmt(r100(c.firstUp))}` : ''}${settings.company ? `\n\n${settings.company}${settings.phone ? ' โทร ' + settings.phone : ''}${settings.line ? ' LINE ' + settings.line : ''}` : ''}`;
 }
 function settingsModal(){
   modal(`<div class="row" style="justify-content:space-between"><h2>ตั้งค่า</h2><button class="btn s" data-a="close">ปิด</button></div>
@@ -646,9 +772,10 @@ document.addEventListener('input', e => {
     setPath(el.dataset.k, +el.value);
     const [grp] = el.dataset.k.split('.'), list = grp === 'styles' ? STYLES : ALLOCS, sh = shares(S[grp], list);
     list.forEach(s => {const o = $(`#${grp === 'styles' ? 'o_' : 'oa_'}${s.k}`); if (o) o.textContent = Math.round(sh[s.k] * 100) + '%'});
-    C = build(S); renderSide(); saveDraft();
+    C = build(S); C.tag = autoName(S, C).tag; renderSide(); saveDraft();
   } else if (el.dataset.k && el.type !== 'checkbox' && el.tagName !== 'SELECT' && el.type !== 'date'){
-    setPath(el.dataset.k, readVal(el)); C = build(S); renderSide(); saveDraft();
+    if (el.dataset.k === 'name') S.nameAuto = false;
+    setPath(el.dataset.k, readVal(el)); C = build(S); C.tag = autoName(S, C).tag; renderSide(); saveDraft();
   }
 });
 document.addEventListener('change', e => {
@@ -665,6 +792,8 @@ document.addEventListener('change', e => {
     if (s === 'am' && C.D.act[+el.value] && C.D.act[+el.value][4] >= 6) S.days[+i].pm = -2;
     if (s === 'am' && S.days[+i].pm === -2 && !(C.D.act[+el.value] && C.D.act[+el.value][4] >= 6)) S.days[+i].pm = -1;
     render(true);
+  } else if (el.dataset.night != null){
+    const k = +el.dataset.night, c = C.di.nightCity[k]; S.nightHotel[k] = C.hotels[c] && C.hotels[c][0] === el.value ? null : el.value; render(true);
   } else if (el.dataset.set){ settings[el.dataset.set] = el.value; store.set(LS.set, settings); }
   else if (el.dataset.setfin){ settings.fin[el.dataset.setfin] = +el.value || 0; store.set(LS.set, settings); }
 });
@@ -681,7 +810,12 @@ document.addEventListener('click', e => {
   else if (d.fl){ if (S.flight !== d.fl){ S.flight = d.fl; S.ov.eco = S.ov.biz = S.ov.first = ''; } render(true); }
   else if (d.ht != null && d.name){ const c = +d.ht; if (S.hotelSel[c] !== d.name){ S.hotelSel[c] = d.name; S.ov.hotel[c] = ''; } render(true); }
   else if (d.tier){ S.tier = d.tier; S.hotelSel = [null,null]; render(true); }
-  else if (d.split != null){ const i = +d.split, o = 1 - i, sp = [...C.di.split]; if (sp[i] + +d.v >= 1 && sp[o] - +d.v >= 1){ sp[i] += +d.v; sp[o] -= +d.v; S.split = sp; S.dayKey = ''; } render(true); }
+  else if (d.split != null){ const i = +d.split, v = +d.v, sp = [...C.di.split];
+    const others = sp.map((n,k) => k).filter(k => k !== i);
+    const o = v > 0 ? others.filter(k => sp[k] > 1).sort((a,b) => sp[b] - sp[a])[0] : (others.find(k => k === i + 1) ?? others[others.length - 1]);
+    if (o != null && sp[i] + v >= 1 && sp[o] - v >= 1){ sp[i] += v; sp[o] -= v; S.split = sp; S.dayKey = ''; } render(true); }
+  else if (d.rec){ const r = recPrograms().find(x => x.k === d.rec); if (r){ Object.assign(S, {styles:{...r.styles}, alloc:{...r.alloc}, tier:r.tier, hotelSel:[null,null], nightHotel:[], dayKey:'', flight:null, nameAuto:true}); S.ov.eco = S.ov.biz = S.ov.first = ''; S.ov.hotel = ['','','']; render(); toast('ใช้โปรแกรม: ' + r.t); } }
+  else if (d.a === 'rename'){ S.nameSeed = (S.nameSeed || 0) + 1; S.nameAuto = true; render(true); }
   else if (d.open){ const p = progs().find(x => x.id === d.open); if (p){ S = fix(JSON.parse(JSON.stringify(p))); delete S.summary; closeModal(); render(); toast('เปิดโปรแกรม ' + p.name); } }
   else if (d.dup){ const p = progs().find(x => x.id === d.dup); if (p){ S = fix(JSON.parse(JSON.stringify(p))); delete S.summary; S.id = null; S.ver = 0; S.name = p.name + ' (สำเนา)'; closeModal(); render(); toast('สร้างสำเนาแล้ว อย่าลืมกดบันทึก'); } }
   else if (d.del){ const p = progs().find(x => x.id === d.del); ask(`ลบโปรแกรม "${p ? p.name : ''}" ใช่ไหม? (ลบแล้วกู้คืนไม่ได้)`, () => {store.set(LS.progs, progs().filter(x => x.id !== d.del)); if (S.id === d.del){ S.id = null; S.ver = 0; } listModal(); toast('ลบแล้ว')}, 'ลบ'); }
