@@ -97,8 +97,9 @@ if (typeof MORE_AIR !== 'undefined') Object.entries(MORE_AIR).forEach(([c, n]) =
 const hav2 = (a, b) => {const r = Math.PI / 180, d1 = (b[0] - a[0]) * r, d2 = (b[1] - a[1]) * r, x = Math.sin(d1 / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(d2 / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x))};
 function countryDest(st, K){
   const R = REGIONS[WREGIONS[K.reg].pr] || REGIONS.europe;
-  let idx = (st.custom.cities || []).filter(i => K.cities[i]); if (!idx.length) idx = [0];
-  const CS = idx.map(i => K.cities[i]), cities = CS.map(c => c.th), f = R.food;
+  const res = v => {if (typeof v === 'string' && v.includes(':')){const [k, n] = v.split(':'), Q = COUNTRY[k]; return Q && Q.cities[+n] ? {...Q.cities[+n], k} : null} const c = K.cities[+v]; return c ? {...c, k:K.k} : null};
+  let CS = (st.custom.cities || []).map(res).filter(Boolean); if (!CS.length) CS = [{...K.cities[0], k:K.k}];
+  const cities = CS.map(c => c.th), f = R.food, ks = [...new Set(CS.map(c => c.k))], KK = ks.map(k => COUNTRY[k]);
   const hotels = []; cities.forEach((c,i) => [3,4,5,6].forEach((t,j) => hotels.push([`โรงแรม ${stars(t)} ย่านใจกลาง${c}`, i, t, 'ใส่ชื่อจริงหลังเช็กราคา', R.hp[j], 7.6 + j * .5])));
   const rest = [['ร้านอาหารท้องถิ่นยอดนิยม',-1,'L','อาหารท้องถิ่น',r100(f*.6),'food',1],['ร้านอาหารในตลาดท้องถิ่น',-1,'L','สตรีทฟู้ด',r100(f*.4),'food,culture',1],['คาเฟ่/บรันช์ร้านดัง',-1,'L','คาเฟ่',r100(f*.7),'newera',1],['ร้านอาหารจีน/ไทย สำหรับกรุ๊ป',-1,'LD','จีน/ไทย',r100(f*.8),'',1],['ร้านอาหารพื้นเมืองระดับกลาง',-1,'D','อาหารพื้นเมือง',f,'food,culture',2],['ร้านอาหารวิวสวย',-1,'D','อินเตอร์',r100(f*1.8),'nature',3],['Fine dining / มิชลิน',-1,'D','Fine dining',r100(f*6),'luxury,food',4]];
   const act = cities.flatMap((c,i) => [[`ชมเมือง${c} แลนด์มาร์กสำคัญ`, i, 'culture', 0, 3, ''], ...STYLES.map(s => [`${s.n} ที่${c}`, i, s.k, r100(f * 1.2), 2, 'ระบุรายละเอียดจริง'])]);
@@ -110,8 +111,10 @@ function countryDest(st, K){
   geo.ap = [CS[0].ll[0] + .08, CS[0].ll[1] + .1]; geo.ap2 = [CS[CS.length - 1].ll[0] - .08, CS[CS.length - 1].ll[1] + .1];
   act.forEach(a => {geo.act[a[0]] = off(CS[a[1]].ll, a[0], .06)}); hotels.forEach(h => {geo.h[h[0]] = off(CS[h[1]].ll, h[0], .02)});
   GEO.custom = geo;
-  return {id:'custom', n:`${K.th} ${cities.join('–')}`, destEn:K.en, destTh:K.th, flag:K.flag, iata:CS[0].iata, cities, citiesEn:CS.map(c => c.en), cityIata:CS.map(c => c.iata), cur:K.cur, fx:K.fx, tz:K.tz, fh:K.fh, out:K.out, back:K.back, eco:K.eco, coach:R.coach, guide:R.guide,
-    visa:{p:K.visa.p, t:K.visa.t + ' (ตรวจสอบเงื่อนไขล่าสุด)'}, ins:R.ins, inter:{p:0, t:''}, interBy, peak:[], season:K.season, airlines:K.air, hotels, rest, act, country:K.k};
+  const sch = KK.filter(Q => SCHENGEN.has(Q.k)), other = KK.filter(Q => !SCHENGEN.has(Q.k));
+  const visa = ks.length === 1 ? {p:K.visa.p, t:K.visa.t + ' (ตรวจสอบเงื่อนไขล่าสุด)'} : {p:(sch.length ? Math.max(...sch.map(Q => Q.visa.p)) : 0) + other.reduce((a, Q) => a + Q.visa.p, 0), t:[sch.length ? 'วีซ่าเชงเก้น 1 ใบ ครอบคลุม ' + sch.map(Q => Q.th).join(', ') : '', ...other.map(Q => Q.th + ': ' + Q.visa.t)].filter(Boolean).join(' · ') + ' (ตรวจสอบเงื่อนไขล่าสุด)'};
+  return {id:'custom', n:ks.length > 1 ? `${KK.map(Q => Q.th).join(' + ')} · ${cities.join('–')}` : `${K.th} ${cities.join('–')}`, destEn:KK.map(Q => Q.en).join(' & '), destTh:KK.map(Q => Q.th).join('–'), flag:KK.map(Q => Q.flag).join(''), countries:ks, iata:CS[0].iata, cities, citiesEn:CS.map(c => c.en), cityIata:CS.map(c => c.iata), cur:K.cur, fx:K.fx, tz:K.tz, fh:K.fh, out:K.out, back:K.back, eco:K.eco, coach:R.coach, guide:R.guide,
+    visa, ins:R.ins, inter:{p:0, t:''}, interBy, peak:[], season:K.season, airlines:K.air, hotels, rest, act, country:K.k};
 }
 function getDest(st){
   if (st.destId !== 'custom') return DESTS.find(d => d.id === st.destId) || DESTS[0];
@@ -609,7 +612,7 @@ function aiPrompt(){
 "shopping":[{"name":"ชื่อไทย (English Name)","city":0,"style":"shopping","priceTHB":0,"hours":2.5,"lat":0,"lng":0,"desc":"","highlight":false}],
 "hotels":[{"name":"ชื่อโรงแรมจริง","city":0,"stars":4,"area":"ย่าน","priceTHBPerRoomNight":8000,"rating":8.5,"lat":0,"lng":0}],
 "restaurants":[{"name":"ชื่อร้านจริง","city":0,"meal":"LD","cuisine":"ประเภทอาหาร","priceTHB":1500,"lat":0,"lng":0,"tags":"food"}]}
-กติกา: ใช้สถานที่ โรงแรม ร้านอาหาร ที่มีอยู่จริงและพิกัดจริง (ทศนิยม 4 ตำแหน่ง) · city คือลำดับในรายการ cities (เริ่ม 0) · style เลือกจาก wellness, adventure, shopping, football, newera, culture, food, nature, luxury · stars 3-6 (6 = ลักชัวรี 5 ดาวขึ้นไป) · meal เป็น L, D หรือ LD · ราคาเป็นบาทต่อคน (ประมาณการ) · periods 3 ช่วง · cities เรียงตามเส้นทาง · attractions 12-20 แห่ง · shopping 4-8 แห่ง · hotels 2-4 แห่งต่อเมือง หลายระดับราคา · restaurants 3-5 ร้านต่อเมือง · airlines 3-6 สายการบินที่บินจากกรุงเทพฯ จริง (via = "D" ถ้าบินตรง หรือรหัส IATA ของเมืองที่ต่อเครื่อง) · transfers ระหว่างเมืองที่ติดกัน mode เป็น coach, train หรือ flight · overnightOutbound = true ถ้าเที่ยวบินขาไปปกติออกช่วงกลางคืน`;
+กติกา: ถ้าเวลาและงบเพียงพอ เสนอเมืองในประเทศข้างเคียงร่วมได้ (เช่น สเปน + โปรตุเกส/ฝรั่งเศส/โมร็อกโก) โดยระบุชื่อประเทศในชื่อเมือง · ใช้สถานที่ โรงแรม ร้านอาหาร ที่มีอยู่จริงและพิกัดจริง (ทศนิยม 4 ตำแหน่ง) · city คือลำดับในรายการ cities (เริ่ม 0) · style เลือกจาก wellness, adventure, shopping, football, newera, culture, food, nature, luxury · stars 3-6 (6 = ลักชัวรี 5 ดาวขึ้นไป) · meal เป็น L, D หรือ LD · ราคาเป็นบาทต่อคน (ประมาณการ) · periods 3 ช่วง · cities เรียงตามเส้นทาง · attractions 12-20 แห่ง · shopping 4-8 แห่ง · hotels 2-4 แห่งต่อเมือง หลายระดับราคา · restaurants 3-5 ร้านต่อเมือง · airlines 3-6 สายการบินที่บินจากกรุงเทพฯ จริง (via = "D" ถ้าบินตรง หรือรหัส IATA ของเมืองที่ต่อเครื่อง) · transfers ระหว่างเมืองที่ติดกัน mode เป็น coach, train หรือ flight · overnightOutbound = true ถ้าเที่ยวบินขาไปปกติออกช่วงกลางคืน`;
 }
 function aiParse(t){const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('ไม่พบ JSON ในคำตอบ'); return JSON.parse(t.slice(a, b + 1))}
 function aiSet(j){
@@ -672,11 +675,30 @@ function aiCard(){
    <details class="more"><summary>โรงแรม (${(j.hotels || []).length}) และร้านอาหาร (${(j.restaurants || []).length}) ที่ระบบจะใช้เป็นตัวเลือก</summary><ul>${(j.hotels || []).map(h => `<li>${esc(h.name)} · ${stars(Math.min(6, Math.max(3, +h.stars || 4)))} · ${esc((j.cities[h.city] || {}).name || '')} · ~${fmt(h.priceTHBPerRoomNight)} บ./คืน</li>`).join('')}${(j.restaurants || []).map(r => `<li>${esc(r.name)} · ${esc(r.cuisine || '')} · ~${fmt(r.priceTHB)} บ.</li>`).join('')}</ul></details>
    <div class="row" style="margin-top:12px"><button class="btn c" data-a="aibuild">สร้างโปรแกรมจากที่เลือก</button><span class="hint">ราคาเป็นประมาณการ ควรตรวจสอบก่อนขาย · รูปทำโดย Gemini (ขั้นที่ 7)</span></div></div>` : ''}</div>`;
 }
+/* คำบรรยายภาพที่ Claude เขียนให้ Gemini แบบเจาะจง (สถานที่จริง เมือง ประเทศ ช่วงเวลา) */
+function slotBrief(slot, label){
+  const D = C.D, di = C.di, cn = (DEST_EN[D.id] || D.destEn || '').replace(/^Kansai$/, 'Kansai, Japan'), season = (() => {const m = parse(S.start).getMonth(); return m <= 1 || m === 11 ? 'winter' : m <= 4 ? 'spring' : m <= 7 ? 'summer' : 'autumn'})();
+  const look = {wellness:'calm luxury spa atmosphere', adventure:'dramatic outdoor landscape with sense of scale', shopping:'elegant shopping street with stylish storefronts', football:'stadium exterior on match day atmosphere', newera:'modern trendy photogenic spot', culture:'the landmark shown in full with its architecture', food:'beautifully plated local specialty on a restaurant table', nature:'sweeping natural landscape, clear air', luxury:'exclusive refined premium setting'};
+  let m;
+  if (slot === 'lounge') return 'Premium airport lounge inside Suvarnabhumi International Airport (BKK), Bangkok, Thailand: elegant seating, warm lighting, light buffet counter, large windows with aircraft at the gates outside, evening ambience.';
+  if ((m = slot.match(/\|cover\|/))) return `Magazine cover travel photograph for a premium group tour to ${cn}: an iconic panoramic view of ${(D.citiesEn || D.cities).slice(0, 2).join(' and ')}, ${season}, golden hour light, wide composition with open sky at the top for a title.`;
+  if ((m = slot.match(/\|day\|(\d+)$/))){const i = +m[1], t = di.types[i], c = di.dayCity[i];
+    if (t === 'departN' || t === 'departD') return `${apOut()} in Bangkok, Thailand: the modern departure hall with its curved steel roof at ${C.flight.depOut < '12:00' ? 'early morning' : 'night'}, travellers with luggage at the check-in counters, ${C.flight.A.n} aircraft visible through the glass.`;
+    if (t === 'home') return `${apOut()} in Bangkok, Thailand: arrival hall in the morning, warm welcome atmosphere, Thai decorations, luggage carousels.`;
+    if (t === 'arrive') return `Arrival at ${apDest(D, c)} airport in ${cityEn(D, c)}, ${cn}, then the first view of ${cityEn(D, c)} city skyline, ${season}.`;
+    if (t === 'flyback' || t === 'flyhome') return `Last morning in ${cityEn(D, c)}, ${cn}: a beautiful farewell view of the city, then ${apDest(D, c)} international airport terminal, ${season}.`;
+    const p = C.plan[i] || {}, a = D.act[p.am] || D.act[p.pm];
+    if (a) return `${actEn(a) || a[0]} in ${cityEn(D, a[1] >= 0 ? a[1] : c)}, ${cn}, ${season}: ${look[a[2]] || look.culture}.${a[6] ? ' Context: ' + a[6] : ''}`;
+    return `${cityEn(D, c)}, ${cn} in ${season}: the most famous landmark and old town streets, wide travel photograph.`}
+  if ((m = slot.match(/\|act\|(.+)\|\d+$/))){const a = D.act.find(x => x[0] === m[1]); if (a) return `${actEn(a) || a[0]} in ${a[1] >= 0 ? cityEn(D, a[1]) + ', ' : ''}${cn}, ${season}: ${look[a[2]] || look.culture}.${a[6] ? ' Context: ' + a[6] : ''}`}
+  if ((m = slot.match(/\|(rest|food)\|(.+)$/))){const r = D.rest.find(x => x[0] === m[2]); return `Signature dish ${r ? 'of ' + r[3] + ' cuisine at ' + r[0] : 'of local ' + cn + ' cuisine'}, beautifully plated, restaurant table setting, food photography.`}
+  return `${label}, ${cn}, ${season}, professional travel photograph.`;
+}
 async function genPhoto(slot, label){
   if (!settings.geminiKey){toast('ใส่ Gemini API Key ในหน้าตั้งค่าก่อน'); return false}
   const D = C.D, place = `${label}${D.citiesEn ? '' : ''}, ${DEST_EN[D.id] || D.n}`;
   const kind = slot.includes('|hotel|') ? 'luxury hotel exterior and lobby' : slot.includes('|food|') || slot.includes('|rest|') ? 'gourmet restaurant dish, food photography' : slot.includes('|cover|') ? 'breathtaking wide panorama, travel magazine cover' : 'famous travel destination photograph';
-  const brief = (BRIEFS[slot] || BRIEFS[slot.replace(/\|\d+$/, '|0')] || '');
+  const brief = (BRIEFS[slot] || BRIEFS[slot.replace(/\|\d+$/, '|0')] || slotBrief(slot, label));
   const url = await gemini(brief ? brief + ' Photorealistic professional travel photography, bright natural light, vivid but natural colors, high detail, wide 16:9 composition. Absolutely no text, no letters, no signs, no club crests, no brand logos, no watermark, no recognizable faces in close-up.' : `Create a realistic professional ${kind} of ${place}. Bright natural light, vivid colors, wide 16:9 composition, high detail. Absolutely no text, no letters, no signs, no club crests, no brand logos, no watermark, no close-up faces.`, true);
   const im = new Image(); await new Promise((ok, no) => {im.onload = ok; im.onerror = no; im.src = url});
   const k = Math.min(1, 1400 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
@@ -794,14 +816,17 @@ function destPicker(){
   if (ais.length) regs.push(['ai', `โปรแกรมจาก Claude (${ais.length})`]);
   regs.push(['other', 'ปลายทางอื่น (พิมพ์เอง)']);
   const ctys = COUNTRIES.filter(c => c.reg === reg);
-  const routes = reg === 'ai' ? ais.map(d => [d.id, d.n]) : K ? [...DESTS.filter(d => DEST_COUNTRY[d.id] === cty).map(d => [d.id, '★ โปรแกรมสำเร็จรูป: ' + d.n + ' (' + d.cities.join(' · ') + ')']), ['custom', 'สร้างเส้นทางเอง: เลือกเมืองใน' + K.th]] : [];
+  const routes = reg === 'ai' ? ais.map(d => [d.id, d.n]) : K ? [...DESTS.filter(d => DEST_COUNTRY[d.id] === cty).map(d => [d.id, '★ โปรแกรมสำเร็จรูป: ' + d.n + ' (' + d.cities.join(' · ') + ')']), ['custom', 'สร้างเส้นทางเอง: เมืองใน' + K.th + ((NEIGHBORS[K.k] || []).length ? ' + ประเทศข้างเคียง' : '')]] : [];
   const sel = (id, lab, data, opts, cur) => `<div><label class="hint" for="${id}">${lab}</label><select class="inp" id="${id}" data-dsel="${data}">${opts.map(([v, n]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
   const D = C.D, cv = (PHO(D.id).cover || [])[0] || GEN[D.id + '|cover|0'];
   let html = `<div class="g3">${sel('d_reg', 'ภูมิภาค', 'reg', regs, reg)}${reg === 'ai' || reg === 'other' ? '<div></div>' : sel('d_cty', 'ประเทศ', 'cty', ctys.map(c => [c.k, c.flag + ' ' + c.th + ' · ' + c.en]), cty)}${routes.length ? sel('d_route', 'โปรแกรม / เส้นทาง', 'route', routes, S.destId) : '<div></div>'}</div>`;
   if (S.destId === 'custom' && K){
     const ci = S.custom.cities || [];
-    html += `<div class="g4" style="margin-top:10px">${[0,1,2,3].map(n => sel('d_city' + n, 'เมืองที่ ' + (n + 1) + (n ? ' (ถ้ามี)' : ''), 'city' + n, [...(n ? [['', '— ไม่ใช้ —']] : []), ...K.cities.map((c, i) => [i, c.th + ' · ' + c.en + (c.iata ? ' (' + c.iata + ')' : '')])], ci[n] ?? '')).join('')}</div>
-    <p class="hint">ระบบจัดการเดินทางระหว่างเมืองให้อัตโนมัติ (ไกลเกิน ~450 กม. = บินภายในประเทศ) · จำนวนคืนแต่ละเมืองปรับได้ในขั้นที่ 4 · กิจกรรมเป็นตัวอย่างกลาง ให้ Claude คิดสถานที่จริงได้ที่กล่องด้านบน</p>`;
+    const NB = (NEIGHBORS[K.k] || []).map(k => COUNTRY[k]).filter(Boolean), cur = v => String(v ?? '');
+    const csel = n => `<div><label class="hint" for="d_city${n}">เมืองที่ ${n + 1}${n ? ' (ถ้ามี)' : ''}</label><select class="inp" id="d_city${n}" data-dsel="city${n}">${n ? `<option value="" ${cur(ci[n]) === '' ? 'selected' : ''}>— ไม่ใช้ —</option>` : ''}<optgroup label="${K.flag} ${K.th}">${K.cities.map((c, i) => `<option value="${i}" ${cur(ci[n]) === String(i) ? 'selected' : ''}>${esc(c.th)} · ${esc(c.en)}</option>`).join('')}</optgroup>${NB.map(Q => `<optgroup label="${Q.flag} ${Q.th} (ประเทศข้างเคียง)">${Q.cities.map((c, i) => `<option value="${Q.k}:${i}" ${cur(ci[n]) === Q.k + ':' + i ? 'selected' : ''}>${Q.flag} ${esc(c.th)} · ${esc(c.en)}</option>`).join('')}</optgroup>`).join('')}</select></div>`;
+    const N = C.di.N, rec = N <= 7 ? '1 ประเทศ 1–2 เมือง' : N <= 10 ? '1–2 ประเทศ 2–3 เมือง' : '2–3 ประเทศ 3–4 เมือง';
+    html += `<div class="g4" style="margin-top:10px">${[0,1,2,3].map(csel).join('')}</div>
+    <p class="hint">เลือกเมืองในประเทศข้างเคียงได้ (${NB.map(Q => Q.flag + ' ' + Q.th).join(', ') || 'ไม่มี'}) · ทริป ${N} วัน แนะนำ ${rec} · ระบบจัดการเดินทางระหว่างเมืองให้ (ไกลเกิน ~450 กม. = บิน) ปรับเองได้ในขั้นที่ 5 · วีซ่ารวมให้อัตโนมัติ</p>`;
   }
   if (K || D.ai || S.destId !== 'custom') html += `<div class="dinfo">${cv ? `<img src="${esc(cv)}" alt="">` : ''}<div><b>${D.flag} ${esc(D.n)}</b><small>${K ? `สกุลเงิน ${K.cur} (~${K.fx < 1 ? K.fx.toFixed(4) : K.fx} บาท) · เวลา${K.tz ? (K.tz > 0 ? 'เร็วกว่า' : 'ช้ากว่า') + 'ไทย ' + Math.abs(K.tz) + ' ชม.' : 'เท่ากับไทย'} · ` : ''}บิน ~${D.fh} ชม.${D.out ? ' · ขาไปบินกลางคืน' : ''}<br>วีซ่า: ${esc(D.visa.t)}${D.visa.p ? ' · ~' + fmt(D.visa.p) + ' บาท' : ''}</small></div></div>`;
   return html;
@@ -812,7 +837,7 @@ function onDestSel(kind, v){
   if (kind === 'reg'){S.dreg = v; if (v === 'ai'){const a = DESTS.find(d => d.ai); if (a) setDest(a.id)} else if (v === 'other'){setDest('custom'); S.custom.country = ''} else {const c = COUNTRIES.find(x => x.reg === v); if (c) pickCountry(c.k)}}
   else if (kind === 'cty') pickCountry(v);
   else if (kind === 'route'){if (v === 'custom'){const k = curCountry(); setDest('custom'); S.custom.country = k; S.custom.cities = COUNTRY[k].cities.length > 1 ? [0, 1] : [0]} else setDest(v)}
-  else if (kind.startsWith('city')){const n = +kind.slice(4), ci = [...(S.custom.cities || [])]; if (v === '') ci.splice(n); else ci[n] = +v; S.custom.cities = ci.filter((x, i) => x != null && ci.indexOf(x) === i); S.split = null; S.hotelSel = []; S.nightHotel = []; S.dayKey = ''; S.flight = null}
+  else if (kind.startsWith('city')){const n = +kind.slice(4), ci = [...(S.custom.cities || [])]; if (v === '') ci.splice(n); else ci[n] = v.includes(':') ? v : +v; S.custom.cities = ci.filter((x, i) => x != null && ci.indexOf(x) === i); S.split = null; S.hotelSel = []; S.nightHotel = []; S.dayKey = ''; S.flight = null}
   else if (kind === 'dur'){S.end = addDays(S.start, +v - 1)}
   render(true);
 }
@@ -1154,14 +1179,16 @@ function rangeEN(a, b){const x = parse(a), y = parse(b); return x.getMonth() ===
 const CITY_EN = {spain:['MADRID','BARCELONA'], 'south-india':['BENGALURU','MYSURU'], tokyo:['TOKYO'], osaka:['OSAKA','KYOTO'], seoul:['SEOUL'], uk:['LONDON','MANCHESTER'], italy:['MILAN','ROME'], swiss:['LUCERNE','INTERLAKEN'], paris:['PARIS'], dubai:['DUBAI','ABU DHABI'], taipei:['TAIPEI'], bali:['BALI']};
 const cityEn = (D, c) => (D.citiesEn || CITY_EN[D.id] || D.cities.map(x => x.toUpperCase()))[c] || D.cities[c];
 function actEn(a){const m = a[0].match(/\(([A-Za-zÀ-ÿ0-9'’.\-&, ]{4,})\)/); if (m) return m[1].trim().toUpperCase(); const l = (a[0].match(/[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’.\- &]{2,}/g) || []).map(x => x.trim()).filter(x => x.length > 2 && !/^(UNESCO|EXCLUSIVE|DO NOT MISSED)$/i.test(x)); return l.length ? l[0].toUpperCase() : ''}
+const apOut = short => {const o = S.origin === 'DMK' ? 'DMK' : 'BKK', n = ORIGIN_EN[o]; return short ? n.replace(' AIRPORT', '') : n};
+const apDest = (D, c) => {const ia = (D.cityIata || [])[c] || ''; return cityEn(D, c) + (ia ? ' (' + ia + ')' : '')};
 function dayTitle(i){
   const {D, di} = C, t = di.types[i], p = C.plan[i] || {}, c = di.dayCity[i];
-  if (t === 'departN' || t === 'departD') return t === 'departN' ? 'BANGKOK' : `BANGKOK – ${cityEn(D, di.seq[0])}`;
-  if (t === 'home') return 'BANGKOK';
+  if (t === 'departN' || t === 'departD') return t === 'departN' ? apOut() : `${apOut(1)} – ${cityEn(D, di.seq[0])}`;
+  if (t === 'home') return apOut();
   const parts = [];
   if (di.change[i]) parts.push(cityEn(D, di.prevCity[i]));
   ['am','pm','ev'].forEach(k => {const a = D.act[p[k]]; if (a && slotsFor(t, C.flight).includes(k)){const e = actEn(a); if (e && parts.length < 4 && !parts.includes(e)) parts.push(e)}});
-  if (t === 'flyback' || t === 'flyhome') parts.push(t === 'flyhome' ? 'BANGKOK' : 'AIRPORT');
+  if (t === 'flyback' || t === 'flyhome') parts.push(t === 'flyhome' ? apOut(1) : apDest(D, di.dayCity[i]));
   else if (!parts.includes(cityEn(D, c))) parts.push(cityEn(D, c));
   return parts.join(' – ');
 }
@@ -1232,9 +1259,9 @@ function brochureMap(){
 }
 function flightBox(i, items){
   const {D, di, flight:fl} = C, t = di.types[i], rows = [];
-  if (t === 'departN' || t === 'departD') rows.push(['BANGKOK', cityEn(D, di.seq[0]), fl.noOut || fl.code, fl.depOut, fl.arrOut.t + (fl.arrOut.d > 0 ? ' [+1]' : '')]);
+  if (t === 'departN' || t === 'departD') rows.push([apOut(1), apDest(D, di.seq[0]), fl.noOut || fl.code, fl.depOut, fl.arrOut.t + (fl.arrOut.d > 0 ? ' [+1]' : '')]);
   items.filter(x => x.k === 'fly2').forEach(x => rows.push([cityEn(D, di.prevCity[i]), cityEn(D, di.dayCity[i]), (x.x.t.match(/\(([A-Z]{2}\s?\d+)\)/) || [])[1] || '–', '', '']));
-  if (t === 'flyback' || t === 'flyhome') rows.push([cityEn(D, di.dayCity[i]), 'BANGKOK', fl.noBack || fl.code, fl.depBack, fl.arrBack.t + (fl.arrBack.d > 0 ? ' [+1]' : '')]);
+  if (t === 'flyback' || t === 'flyhome') rows.push([apDest(D, di.dayCity[i]), apOut(1), fl.noBack || fl.code, fl.depBack, fl.arrBack.t + (fl.arrBack.d > 0 ? ' [+1]' : '')]);
   if (!rows.length) return '';
   return `<div class="fbox">${rows.map(r => `<div class="fb"><div class="fr"><b>${esc(r[0])}</b><span class="pl">✈</span><b>${esc(r[1])}</b></div><table><tr><th>เที่ยวบิน</th><th>ออก</th><th>ถึง</th></tr><tr><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr></table></div>`).join('')}<div class="fa">${esc(fl.A.n)}</div></div>`;
 }
@@ -1484,6 +1511,9 @@ function resetModal(){
   };
 }
 $('#btnReset').onclick = resetModal;
+function fsToggle(){const d = document, el = d.documentElement, on = d.fullscreenElement || d.webkitFullscreenElement;
+  try{if (on){(d.exitFullscreen || d.webkitExitFullscreen).call(d)} else {const r = (el.requestFullscreen || el.webkitRequestFullscreen); if (r) r.call(el, {navigationUI:'hide'}); else toast('อุปกรณ์นี้ไม่รองรับเต็มจอจากเบราว์เซอร์ — ใช้ "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดจากไอคอนแอป จะเต็มจอทันที')}}catch(e){toast('เปิดเต็มจอไม่ได้: ' + e.message)}}
+const fsBtn = $('#btnFull'); if (fsBtn){fsBtn.onclick = fsToggle; const upd = () => {const on = document.fullscreenElement || document.webkitFullscreenElement; fsBtn.textContent = on ? '⤡ ออกจากเต็มจอ' : '⤢ เต็มจอ'; document.documentElement.classList.toggle('is-fs', !!on)}; document.addEventListener('fullscreenchange', upd); document.addEventListener('webkitfullscreenchange', upd)}
 $('#btnNew').onclick = () => ask('เริ่มโปรแกรมใหม่? (โปรแกรมปัจจุบันที่ยังไม่บันทึกจะหายไป)', () => {S = newState(); render(); toast('เริ่มโปรแกรมใหม่แล้ว')}, 'เริ่มใหม่');
 let fs = +store.get(LS.font, 0) || 0;
 const applyFs = () => document.documentElement.dataset.fs = fs;
