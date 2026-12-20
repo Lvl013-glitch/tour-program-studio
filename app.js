@@ -513,17 +513,12 @@ function renderSide(){
     <p class="hint">${esc(C.D.flag)} ${esc(C.D.n)} · ${C.di.N} วัน ${C.di.nights} คืน</p></div>`;
   $('#mbar').innerHTML = `<div><small class="hint">กำไร/ท่าน</small><br><b style="color:var(--${c.profit >= 0 ? 'ok' : 'bad'})">${fmt(c.profit)} (${pf(c.margin)})</b></div><span class="pill ${cls}">${txt}</span>`;
 }
+const ICO = (n, c = '') => `<img class="ico ${c}" src="img/icons/${n}.png" alt="" aria-hidden="true">`;
+const STYLE_ICO = {wellness:'pool', adventure:'backpack', shopping:'shopping', football:'tickets', newera:'camera', culture:'museum', food:'seafood', nature:'mountain', luxury:'bell'};
+const ALLOC_ICO = {hotel:'hotel', transport:'plane', food:'plate', activity:'tickets', other:'passport'};
 const SV = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const STEP_I = [
-  SV('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
-  SV('<path d="M5 21V4M5 4h11l-2 3.5L16 11H5"/>'),
-  SV('<path d="M10.5 3.5c.8-.8 2.2-.8 3 0s.8 2.2 0 3L11 9l2 9-2 2-4-7-3 3v3l-1.5 1.5L1 17l3-1 3-3-7-4 2-2 9 2z" transform="translate(3 0)"/>'),
-  SV('<path d="M3 20V8l9-5 9 5v12M3 20h18M9 20v-6h6v6"/>'),
-  SV('<path d="M4 5c3-1 5 1 8 0s5-1 8 0v14c-3-1-5 1-8 0s-5-1-8 0z"/><path d="M8 9h8M8 13h5"/>'),
-  SV('<path d="M4 9h16v10H4zM4 9l2-4h12l2 4M10 13h4"/>'),
-  SV('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"/>')
-];
-const ICON = {tpl:SV('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'), own:SV('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'), claude:SV('<path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z"/>')};
+const STEP_I = ['globe','compass','plane','hotel','map','chest','passport'].map(n => ICO(n));
+const ICON = {tpl:ICO('suitcase'), own:ICO('map'), claude:ICO('telescope')};
 const head = (n, t, p) => `<div class="head"><div class="n">${typeof n === 'number' && STEP_I[n - 1] ? STEP_I[n - 1] : n}</div><div><h2>${t}</h2><p>${p}</p></div></div>`;
 const optList = (rec, rest, cur, label, none) => `${none ? `<option value="-1" ${cur === -1 ? 'selected' : ''}>${none}</option>` : ''}<optgroup label="★ แนะนำ 3 อันดับ">${rec.map(label).join('')}</optgroup>${rest.length ? `<optgroup label="ตัวเลือกอื่นทั้งหมด">${rest.map(label).join('')}</optgroup>` : ''}`;
 
@@ -827,11 +822,11 @@ function v2(){
   const sh = shares(S.styles, STYLES), ash = shares(S.alloc, ALLOCS), B = C.B;
   return `<div class="card">${head(2, 'สไตล์ทริป', 'เลื่อนแถบเพื่อบอกว่าทริปนี้เน้นอะไร ระบบจะจัดกิจกรรมตามสัดส่วนให้อัตโนมัติ')}
   <div class="row">${Object.keys(PRESETS_STYLE).map(k => `<button class="chip" data-ps="${esc(k)}">${esc(k)}</button>`).join('')}</div>
-  ${STYLES.map(s => `<div class="sl"><label for="s_${s.k}"><i style="background:${s.c}"></i>${s.n}</label><input type="range" min="0" max="10" id="s_${s.k}" data-k="styles.${s.k}" value="${S.styles[s.k] || 0}"><output id="o_${s.k}">${Math.round(sh[s.k] * 100)}%</output></div>`).join('')}
+  ${STYLES.map(s => `<div class="sl"><label for="s_${s.k}">${ICO(STYLE_ICO[s.k] || 'compass', 'sm')}<i style="background:${s.c}"></i>${s.n}</label><input type="range" min="0" max="10" id="s_${s.k}" data-k="styles.${s.k}" value="${S.styles[s.k] || 0}"><output id="o_${s.k}">${Math.round(sh[s.k] * 100)}%</output></div>`).join('')}
   <label class="lbl" for="f_snote">สไตล์อื่นๆ ที่ลูกค้าต้องการ (ถ้ามี)</label><select class="inp" id="f_snsel" data-snote="1"><option value="">＋ เพิ่มจากรายการ…</option>${SNOTE_OPTS.map(v => `<option ${(S.styleNote || '').includes(v) ? 'disabled' : ''}>${esc(v)}</option>`).join('')}</select><textarea style="margin-top:8px" class="inp" id="f_snote" data-k="styleNote" rows="2" placeholder="เช่น ไหว้พระ 9 วัด, ถ่ายรูปพรีเวดดิ้ง, ทริปผู้สูงอายุเดินน้อย">${esc(S.styleNote)}</textarea></div>
   <div class="card">${head('฿', 'สัดส่วนงบประมาณ', 'บอกว่าจะใช้เงินกับอะไรมากน้อยแค่ไหน ระบบจะเลือกเที่ยวบิน โรงแรม ร้านอาหาร ให้พอดีงบ')}
   <div class="row">${Object.keys(PRESETS_ALLOC).map(k => `<button class="chip" data-pa="${esc(k)}">${esc(k)}</button>`).join('')}</div>
-  ${ALLOCS.map(a => `<div class="sl"><label for="a_${a.k}"><i style="background:${a.c}"></i>${a.n}</label><input type="range" min="0" max="60" id="a_${a.k}" data-k="alloc.${a.k}" value="${S.alloc[a.k] || 0}"><output id="oa_${a.k}">${Math.round(ash[a.k] * 100)}%</output></div>`).join('')}
+  ${ALLOCS.map(a => `<div class="sl"><label for="a_${a.k}">${ICO(ALLOC_ICO[a.k] || 'coins', 'sm')}<i style="background:${a.c}"></i>${a.n}</label><input type="range" min="0" max="60" id="a_${a.k}" data-k="alloc.${a.k}" value="${S.alloc[a.k] || 0}"><output id="oa_${a.k}">${Math.round(ash[a.k] * 100)}%</output></div>`).join('')}
   <div class="note">งบต้นทุนที่ใช้ได้ต่อท่าน <b>${fmt(B.avail)} บาท</b> (หลังหักกำไรเป้าหมาย ${S.fin.targetMargin}% ภาษีและค่าคอมฯ) → ${ALLOCS.map(a => `${a.n.split(' (')[0]} <b>${fmt(B[a.k])}</b>`).join(' · ')}</div></div>`;
 }
 
@@ -860,7 +855,7 @@ function v3(){
 function extrasCard(){
   const ex = S.extras || {}, sum = Object.entries(ex).reduce((a,[id,m]) => {const x = EXTRA[id]; return x && m === 'inc' ? a + (x.u === 'g' ? x.p / Math.max(1, S.pax) : x.p) : a}, 0);
   return `<div class="card"><h3>บริการพิเศษ (ออปชั่นเสริม)</h3><p class="hint">ติ๊กเลือกบริการ แล้วเลือกว่า "รวมในราคาทัวร์" หรือ "เสนอเป็นออปชั่น" (ลูกค้าจ่ายเพิ่ม แสดงในหน้าราคา) · ราคาเป็นประมาณการ ควรเช็กกับผู้ให้บริการ</p>
-  ${EXTRAS.map(g => `<h4 class="exg">${esc(g.g)}</h4><div class="exl">${g.items.map(x => {const m = ex[x.id]; return `<div class="exi ${m ? 'on' : ''}"><label><input type="checkbox" data-ex="${x.id}" ${m ? 'checked' : ''}> <span>${esc(x.n)}</span></label><span class="exp">${fmt(x.p)} บ.${x.u === 'g' ? '/กรุ๊ป' : '/ท่าน'}</span>${m ? `<span class="seg"><button class="${m === 'inc' ? 'on' : ''}" data-exm="${x.id}" data-v="inc">รวมในราคา</button><button class="${m === 'opt' ? 'on' : ''}" data-exm="${x.id}" data-v="opt">ออปชั่นจ่ายเพิ่ม</button></span>` : ''}</div>`}).join('')}</div>`).join('')}
+  ${EXTRAS.map((g, gi) => `<h4 class="exg">${ICO(['plane','passport','suitcase','camera'][gi] || 'bell', 'sm')} ${esc(g.g)}</h4><div class="exl">${g.items.map(x => {const m = ex[x.id]; return `<div class="exi ${m ? 'on' : ''}"><label><input type="checkbox" data-ex="${x.id}" ${m ? 'checked' : ''}> <span>${esc(x.n)}</span></label><span class="exp">${fmt(x.p)} บ.${x.u === 'g' ? '/กรุ๊ป' : '/ท่าน'}</span>${m ? `<span class="seg"><button class="${m === 'inc' ? 'on' : ''}" data-exm="${x.id}" data-v="inc">รวมในราคา</button><button class="${m === 'opt' ? 'on' : ''}" data-exm="${x.id}" data-v="opt">ออปชั่นจ่ายเพิ่ม</button></span>` : ''}</div>`}).join('')}</div>`).join('')}
   <p class="kv"><span>รวมบริการพิเศษในราคาทัวร์</span><b>${fmt(sum)} บาท/ท่าน</b></p></div>`;
 }
 
@@ -1002,7 +997,8 @@ const TICON = {
 const TNAME = {bus:'รถโค้ช/รถบัส', van:'รถตู้', flight:'เครื่องบิน', train:'รถไฟ', boat:'เรือ'};
 const BOAT_RX = /ล่องเรือ|เรือ|ยอชต์|ล่องแก่ง|cruise|yacht|boat|ferry|abra|sailing|steamer/i;
 const vehicle = day => {const tl = C && C.cost ? C.cost.tl : 1, v = day == null ? autoVeh(S.pax + tl) : dayVeh(S, day, S.pax + tl); return v === 'bus' ? 'bus' : 'van'};
-const tIcon = (k, live) => L.divIcon({className:'tico t-' + k, html:TICON[k], iconSize:live ? [26,26] : [30,30], iconAnchor:live ? [13,13] : [15,15]});
+const TIMG = {bus:'bus', van:'van', flight:'plane', train:'train', boat:'cruise'};
+const tIcon = (k, live) => L.divIcon({className:'tico t-' + k, html:ICO(TIMG[k] || 'bus'), iconSize:live ? [26,26] : [30,30], iconAnchor:live ? [13,13] : [15,15]});
 const nearest = (pts, p) => pts.reduce((b, q) => {const d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; return d < b.d ? {d, q} : b}, {d:1e9, q:p}).q;
 const DAYC = ['#e63946','#f08c00','#2a9d8f','#3a86ff','#8338ec','#d6336c','#1d7a3a','#b5651d','#0a5c8f','#6c757d','#ff006e','#495057'];
 const ROUTE_CACHE = {};
@@ -1056,20 +1052,20 @@ function initMaps(){
 function dayTransport(i){
   const di = C.di, t = di.types[i]; if (['departN','home'].includes(t)) return '';
   const heads = S.pax + C.cost.tl, cur = (S.dayVeh || {})[i] || 'auto', av = autoVeh(heads);
-  const vs = `<label class="dtr"><span>รถประจำวัน</span><select class="inp" data-dveh="${i}">${DAY_VEH.map(([v, n]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${v === 'auto' ? 'อัตโนมัติ: ' + VEH_N[av] + ' ' + Math.ceil(heads / VEH_CAP[av]) + ' คัน' : n + ' × ' + Math.ceil(heads / VEH_CAP[v]) + ' คัน'}</option>`).join('')}</select></label>`;
+  const vs = `<label class="dtr"><span>${ICO(cur === 'auto' ? (av === 'bus' ? 'bus' : 'van') : cur === 'bus' ? 'bus' : 'van', 'sm')} รถประจำวัน</span><select class="inp" data-dveh="${i}">${DAY_VEH.map(([v, n]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${v === 'auto' ? 'อัตโนมัติ: ' + VEH_N[av] + ' ' + Math.ceil(heads / VEH_CAP[av]) + ' คัน' : n + ' × ' + Math.ceil(heads / VEH_CAP[v]) + ' คัน'}</option>`).join('')}</select></label>`;
   let ls = '';
   if (di.change[i] && di.prevCity[i] != null){const k = legKey(C.D, di.prevCity[i], di.dayCity[i]), m = (S.legMode || {})[k] || 'auto', X = interFor(C.D, di.prevCity[i], di.dayCity[i]);
-    ls = `<label class="dtr"><span>ย้ายเมือง ${esc(C.D.cities[di.prevCity[i]])} → ${esc(C.D.cities[di.dayCity[i]])}</span><select class="inp" data-leg="${esc(k)}">${LEG_MODES.map(([v, n]) => `<option value="${v}" ${m === v ? 'selected' : ''}>${n}</option>`).join('')}</select><small class="hint">${X.mode === 'coach' ? 'รถ' : X.mode === 'flight' ? 'เครื่องบิน' : X.mode === 'train' ? 'รถไฟ' : 'เรือ'} · ~${dur(X.min)}${X.p ? ' · ~' + fmt(X.p) + ' บ./ท่าน' : ''}</small></label>`}
+    ls = `<label class="dtr"><span>${ICO(X.mode === 'flight' ? 'plane' : X.mode === 'train' ? 'train' : X.mode === 'boat' ? 'cruise' : 'bus', 'sm')} ย้ายเมือง ${esc(C.D.cities[di.prevCity[i]])} → ${esc(C.D.cities[di.dayCity[i]])}</span><select class="inp" data-leg="${esc(k)}">${LEG_MODES.map(([v, n]) => `<option value="${v}" ${m === v ? 'selected' : ''}>${n}</option>`).join('')}</select><small class="hint">${X.mode === 'coach' ? 'รถ' : X.mode === 'flight' ? 'เครื่องบิน' : X.mode === 'train' ? 'รถไฟ' : 'เรือ'} · ~${dur(X.min)}${X.p ? ' · ~' + fmt(X.p) + ' บ./ท่าน' : ''}</small></label>`}
   return `<div class="dtrs noprint">${vs}${ls}</div>`;
 }
 function v5(){
   const di = C.di, all = di.types.map((t,i) => sched(i));
   const km = all.reduce((a,o) => a + o.km, 0), mn = all.reduce((a,o) => a + o.min, 0), st = all.reduce((a,o) => a + o.stops, 0), wn = all.reduce((a,o) => a + o.warn.length, 0);
   return `<div class="card">${head(5, 'กำหนดการ & ร้านอาหาร', 'ตั้งแต่นัดพบจนส่งลูกค้าที่สนามบิน · เลือกกิจกรรม ร้านอาหารทุกมื้อ และโรงแรมรายคืนได้ (★ = แนะนำ 3 อันดับแรก)')}
-  <div class="kpi"><div><small>ระยะทางบนรถทั้งทริป</small><b>~${fmt(km)} กม.</b></div><div><small>เวลานั่งรถรวม</small><b>${dur(mn)}</b></div><div><small>จุดแวะพักที่แทรกให้</small><b>${st} จุด</b></div><div><small>ข้อควรปรับ</small><b style="color:var(--${wn ? 'bad' : 'ok'})">${wn ? wn + ' รายการ' : 'ไม่มี'}</b></div></div>
+  <div class="kpi ki"><div>${ICO('map')}<small>ระยะทางบนรถทั้งทริป</small><b>~${fmt(km)} กม.</b></div><div>${ICO('alarm')}<small>เวลานั่งรถรวม</small><b>${dur(mn)}</b></div><div>${ICO('coffee')}<small>จุดแวะพักที่แทรกให้</small><b>${st} จุด</b></div><div>${ICO('first-aid')}<small>ข้อควรปรับ</small><b style="color:var(--${wn ? 'bad' : 'ok'})">${wn ? wn + ' รายการ' : 'ไม่มี'}</b></div></div>
   <p class="hint">กติกา: นั่งรถต่อเนื่องไม่เกิน 2 ชม. ถ้าเกินระบบแทรกจุดพักให้อัตโนมัติ · งบอาหารต่อมื้อคำนวณจากสัดส่วนงบในขั้นที่ 2 (มื้อกลางวัน ~${fmt(C.mealB.lunch)} / มื้อค่ำ ~${fmt(C.mealB.dinner)} บ./ท่าน)</p>
   <div class="row noprint"><button class="btn p" data-a="replan">จัดโปรแกรมอัตโนมัติใหม่ (เส้นทางสั้นที่สุด)</button></div></div>
-  ${G(C.D.id) ? `<div class="card"><h3>แผนที่เส้นทางทั้งทริป</h3><p class="hint">เส้นสีตามวัน · เส้นทึบ = ถนนจริง · เส้นประ = บิน/รถไฟ · ไอคอนบนเส้น = ยานพาหนะช่วงนั้น (ชี้เพื่อดูว่าจากไหนไปไหน) · หมุดตัวเลข = เมืองที่พัก</p><div class="lmap live" data-mode="live"></div><div class="mlg">${di.types.map((t,i) => `<span><i style="background:${DAYC[i % DAYC.length]}"></i>วันที่ ${i + 1}</span>`).join('')}<span class="tlg">${['bus','van','flight','train','boat'].map(k => `<span class="tico t-${k} sm">${TICON[k]}</span>${TNAME[k]}`).join(' ')}</span></div></div>` : ''}
+  ${G(C.D.id) ? `<div class="card"><h3>แผนที่เส้นทางทั้งทริป</h3><p class="hint">เส้นสีตามวัน · เส้นทึบ = ถนนจริง · เส้นประ = บิน/รถไฟ · ไอคอนบนเส้น = ยานพาหนะช่วงนั้น (ชี้เพื่อดูว่าจากไหนไปไหน) · หมุดตัวเลข = เมืองที่พัก</p><div class="lmap live" data-mode="live"></div><div class="mlg">${di.types.map((t,i) => `<span><i style="background:${DAYC[i % DAYC.length]}"></i>วันที่ ${i + 1}</span>`).join('')}<span class="tlg">${['bus','van','flight','train','boat'].map(k => `<span class="tico t-${k} sm">${ICO(TIMG[k] || 'bus')}</span>${TNAME[k]}`).join(' ')}</span></div></div>` : ''}
   <div class="card">${di.types.map((t,i) => `<div class="day"><h3>วันที่ ${i + 1} <span class="hint">${thDate(addDays(S.start, i))}</span>${di.dayCity[i] != null ? `<span class="pill">${esc(C.D.cities[di.dayCity[i]])}</span>` : ''}${dayCost(i) ? `<span class="hint">อาหาร+กิจกรรม ${fmt(dayCost(i))} บ./ท่าน</span>` : ''}</h3>${dayTransport(i)}${dayStat(all[i])}<div class="tl">${timeline(i, all[i])}</div></div>`).join('')}</div>`;
 }
 
@@ -1109,7 +1105,7 @@ function v6(){
   <div class="card"><h3>จุดคุ้มทุน & ความเสี่ยง</h3><div class="kpi"><div><small>ราคาคุ้มทุน/ท่าน</small><b>${fmt(c.be)}</b></div><div><small>ราคาแนะนำ (กำไร ${f.targetMargin}%)</small><b>${fmt(r100(c.tgt))}</b></div><div><small>จำนวนลูกค้าขั้นต่ำที่ไม่ขาดทุน</small><b>${mp ? mp + ' ท่าน' : 'เกิน 200'}</b></div><div><small>หัวหน้าทัวร์</small><b>${c.tl} คน</b></div></div>
   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>ถ้าเกิดเหตุการณ์</th><th class="n">กำไร/ท่าน</th><th class="n">กำไร %</th></tr></thead><tbody>${sens.map(([n,p,m]) => `<tr><td>${n}</td><td class="n" style="color:var(--${p >= 0 ? 'ok' : 'bad'})">${fmt(p)}</td><td class="n">${pf(m)}</td></tr>`).join('')}</tbody></table></div></div>
 
-  <div class="card"><h3>งบที่ตั้งไว้ เทียบกับที่ใช้จริง (ต่อท่าน)</h3><p class="hint">แถบสี = ใช้จริง · เส้นดำ = งบที่ตั้งในขั้นที่ 2</p><div class="bars">${ALLOCS.map(a => {const b = avail * ash[a.k], u = actual[a.k], mx = Math.max(b, u, 1) * 1.15; return `<div class="b"><span>${a.n.split(' (')[0]}</span><div class="tr"><span style="width:${u / mx * 100}%;background:${u > b * 1.05 ? 'var(--bad)' : a.c}"></span><em style="left:${b / mx * 100}%"></em></div><span class="hint" style="text-align:right">${fmt(u)} / ${fmt(b)}</span></div>`}).join('')}</div></div>
+  <div class="card"><h3>งบที่ตั้งไว้ เทียบกับที่ใช้จริง (ต่อท่าน)</h3><p class="hint">แถบสี = ใช้จริง · เส้นดำ = งบที่ตั้งในขั้นที่ 2</p><div class="bars">${ALLOCS.map(a => {const b = avail * ash[a.k], u = actual[a.k], mx = Math.max(b, u, 1) * 1.15; return `<div class="b"><span>${ICO(ALLOC_ICO[a.k] || 'coins', 'sm')} ${a.n.split(' (')[0]}</span><div class="tr"><span style="width:${u / mx * 100}%;background:${u > b * 1.05 ? 'var(--bad)' : a.c}"></span><em style="left:${b / mx * 100}%"></em></div><span class="hint" style="text-align:right">${fmt(u)} / ${fmt(b)}</span></div>`}).join('')}</div></div>
 
   <div class="card"><h3>รายละเอียดต้นทุนทุกรายการ (ต่อท่าน)</h3><div class="scroll"><table><thead><tr><th>รายการ</th><th>รายละเอียด</th><th class="n">บาท/ท่าน</th><th class="n">ทั้งกรุ๊ป</th><th class="n">%</th></tr></thead><tbody>
   ${c.lines.map(l => `<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${CAT_C[l.cat]};margin-right:6px"></i>${esc(l.n)}</td><td class="hint">${esc(l.d)}</td><td class="n">${fmt(l.v)}</td><td class="n">${fmt(l.v * pax)}</td><td class="n">${pf(pc(l.v, c.price))}</td></tr>`).join('')}
@@ -1232,7 +1228,7 @@ function brochureMap(){
     ${pts.filter(x => x.ty === 'c').map((x,n) => `<circle cx="${X(x.ll).toFixed(1)}" cy="${Y(x.ll).toFixed(1)}" r="17" fill="var(--b1)" stroke="#fff" stroke-width="3"/><text x="${X(x.ll).toFixed(1)}" y="${(Y(x.ll) + 6).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${n + 1}</text><text x="${(X(x.ll) + 24).toFixed(1)}" y="${(Y(x.ll) + 6).toFixed(1)}" font-size="20" font-weight="700" fill="var(--b3)" paint-order="stroke" stroke="#fff" stroke-width="4">${esc(x.l)}</text>`).join('')}
     ${pts.filter(x => x.ty === 'ap').map(x => `<text x="${X(x.ll).toFixed(1)}" y="${(Y(x.ll) + 8).toFixed(1)}" text-anchor="middle" font-size="26">✈</text>`).join('')}
    </svg></div>
-   <div class="map-f"><span>เมืองที่พัก ${di.seq.length} จุด</span><span>ระยะทางบนรถรวม ~${fmt(totalKm)} กม.</span><span>บินจากกรุงเทพฯ ${esc(C.flight.A.n)}</span></div><div class="map-f tlg">${[vehicle(),'flight','train','boat'].map(k => `<span><span class="tico t-${k} sm">${TICON[k]}</span> ${TNAME[k]}</span>`).join('')}</div>${foot()}</section>`;
+   <div class="map-f"><span>เมืองที่พัก ${di.seq.length} จุด</span><span>ระยะทางบนรถรวม ~${fmt(totalKm)} กม.</span><span>บินจากกรุงเทพฯ ${esc(C.flight.A.n)}</span></div><div class="map-f tlg">${[vehicle(),'flight','train','boat'].map(k => `<span><span class="tico t-${k} sm">${ICO(TIMG[k] || 'bus')}</span> ${TNAME[k]}</span>`).join('')}</div>${foot()}</section>`;
 }
 function flightBox(i, items){
   const {D, di, flight:fl} = C, t = di.types[i], rows = [];
@@ -1253,7 +1249,7 @@ function brochureDay(i){
     else if (it.k === 'meal'){
       const lab = it.s === 'breakfast' ? 'เช้า' : it.s === 'lunch' ? 'เที่ยง' : 'ค่ำ';
       const txt = it.s === 'breakfast' ? 'รับประทานอาหารเช้า ณ ห้องอาหารของโรงแรม' + (it.x ? ' <b class="hl">' + esc(it.x.trim()) + ' CHECK OUT</b>'.replace(' พร้อมเช็กเอาท์ CHECK OUT', ' พร้อม CHECK OUT') : '') : `รับประทานอาหาร${it.s === 'lunch' ? 'กลางวัน' : 'ค่ำ'} ณ ${it.r ? (/กรุ๊ป/.test(it.r[0]) ? 'ภัตตาคาร' : '<b class="hl">' + esc(it.r[0]) + '</b>') : 'ภัตตาคาร'} ${dist}`;
-      body.push(`<div class="r meal"><span class="fk">${FORK}</span><b class="ml">${lab}</b><p>${txt}</p></div>`);
+      body.push(`<div class="r meal"><span class="fk">${ICO('plate', 'bi')}</span><b class="ml">${lab}</b><p>${txt}</p></div>`);
     } else if (it.k === 'act'){
       if (!it.a) return;
       acts.push(it.a);
@@ -1267,7 +1263,7 @@ function brochureDay(i){
   const pics = acts.flatMap(a => {const l = actPics(D, a); return (l.length ? l : [null]).slice(0, 3).map((x,n) => ({a, n}))}).filter(x => !(heroA && x.a === heroA && x.n === 0)).slice(0, 4);
   const spx = Object.entries(S.extras || {}).filter(([id, m]) => m === 'inc' && EXTRA[id] && EXTRA[id].sp).map(([id]) => EXTRA[id].sp);
   const special = i === 0 && S.special !== false && (spx.length || settings.specialText) ? `<div class="special"><b>SPECIAL!</b><p>${esc(settings.specialText || `บริการ ${spx.join(' และ ')} สนามบินสุวรรณภูมิ เพื่อพักผ่อนและทานอาหารเบาๆ ก่อนขึ้นเครื่อง`)}</p>${pic('lounge', [LOUNGE_PHOTO], 0, 'sp', 'Lounge')}</div>` : '';
-  const stay = k != null ? (() => {const h = C.nightHotels[k]; let a = k, b = k; while (a > 0 && C.nightHotels[a - 1] === h) a--; while (b + 1 < di.nights && C.nightHotels[b + 1] === h) b++; return `<div class="stay">ที่พัก : <b>${esc(h[0])}</b> ระดับ ${stars(h[2])} หรือเทียบเท่า ${b > a ? `(${b - a + 1} คืน · คืนที่ ${k + 1} ของรายการ)` : `(คืนที่ ${k + 1} ของรายการ)`}</div>`})() : '';
+  const stay = k != null ? (() => {const h = C.nightHotels[k]; let a = k, b = k; while (a > 0 && C.nightHotels[a - 1] === h) a--; while (b + 1 < di.nights && C.nightHotels[b + 1] === h) b++; return `<div class="stay">${ICO('bed', 'bi')} ที่พัก : <b>${esc(h[0])}</b> ระดับ ${stars(h[2])} หรือเทียบเท่า ${b > a ? `(${b - a + 1} คืน · คืนที่ ${k + 1} ของรายการ)` : `(คืนที่ ${k + 1} ของรายการ)`}</div>`})() : '';
   return `<section class="pg day"><div class="d-top">${di.N} วัน ${di.nights} คืน : เดินทางโดย ${esc(C.flight.A.n)} ${C.flight.direct ? '<span>(บินตรง)</span>' : ''}</div>
    <div class="d-hero">${hero}<div class="d-head"><div class="d-num">${i + 1}</div><div><div class="d-date">${dEN(addDays(S.start, i))}</div><div class="d-route">${esc(dayTitle(i))}</div></div></div></div>
    ${flightBox(i, o.rows.map(r => r[3]))}${special}
