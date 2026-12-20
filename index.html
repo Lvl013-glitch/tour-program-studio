@@ -333,6 +333,13 @@ h1,h2,h3{font-weight:600;letter-spacing:.2px}
 .dinfo{display:flex;gap:14px;align-items:center;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px}.dinfo img{width:120px;height:72px;object-fit:cover;border-radius:8px}.dinfo b{display:block}.dinfo small{color:var(--mute)}
 select.nm{font:600 1.05rem Prompt}
 .stepper select.inp{flex:1 1 auto;max-width:none;text-align:left;font:700 1.2rem Prompt;padding-right:34px}
+/* ปุ่มรูปแบบไอคอน */
+.phbs{left:auto;top:8px;right:8px;transform:none;flex-direction:row;gap:4px}
+.phb{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid #0002;background:#fffffff0;color:#1d252c;display:grid;place-items:center;box-shadow:0 1px 4px #0003}
+.phb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.phb.gm{background:#1a73e8;border-color:#1a73e8;color:#fff}.phb.gm svg{fill:currentColor;stroke:none}
+.phb:hover{transform:scale(1.1)}
+.ph.busy::after{content:'Gemini กำลังวาด…';position:absolute;inset:0;display:grid;place-items:center;background:#0006;color:#fff;font:600 13px Prompt}
 /* ย่อ/ขยาย */
 .tg{position:absolute;top:16px;right:16px;z-index:5;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:600 1.1rem/1 Prompt;cursor:pointer;display:grid;place-items:center}
 .tg:hover{color:var(--sea);border-color:var(--sea)}
@@ -419,6 +426,6 @@ select.nm{font:600 1.05rem Prompt}
 <script src="geo.js?v=2.3"></script>
 <script src="templates.js?v=2.3"></script>
 <script src="trips.js?v=2.3"></script>
-<script src="app.js?v=2.4.2"></script>
+<script src="app.js?v=2.4.3"></script>
 </body>
 </html>
