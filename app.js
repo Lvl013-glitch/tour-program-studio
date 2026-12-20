@@ -241,7 +241,23 @@ function nightPos(C, k){return k == null ? null : where(C.D, 'h', C.nightHotels[
 function dayBase(C, i){const n = C.nightOf[i] ?? C.prevNight[i]; return nightPos(C, n) || (G(C.D.id) ? G(C.D.id).c[C.di.dayCity[i] ?? 0] : null)}
 
 const cityOk = (x, C, i) => x === -1 || x === (C.di.dayCity[i] ?? 0) || (C.di.change[i] && x === C.di.prevCity[i]);
-function interFor(D, a, b){const g = G(D.id) || {}, k = a + '>' + b; return Object.assign({p:D.inter.p, t:D.inter.t, mode:g.inter || 'coach', min:g.interMin || 180}, (D.interBy || {})[k] || {}, (g.interAt || {})[k] || {})}
+function interFor(D, a, b){const g = G(D.id) || {}, k = a + '>' + b; return legOverride(D, a, b, Object.assign({p:D.inter.p, t:D.inter.t, mode:g.inter || 'coach', min:g.interMin || 180}, (D.interBy || {})[k] || {}, (g.interAt || {})[k] || {}))}
+/* เลือกการเดินทางระหว่างเมืองเอง (ต่อวันย้ายเมือง) */
+const LEG_MODES = [['auto','อัตโนมัติ (แนะนำ)'],['coach','รถโค้ช / รถบัส'],['van','รถตู้'],['train','รถไฟ'],['flight','เครื่องบินภายในประเทศ'],['boat','เรือ / เฟอร์รี่']];
+const legKey = (D, a, b) => D.id + '|' + a + '>' + b;
+function legOverride(D, a, b, base){
+  const m = ((typeof S !== 'undefined' && S.legMode) || {})[legKey(D, a, b)]; if (!m || m === 'auto') return base;
+  const g = G(D.id) || {}, A = (g.c || [])[a], B = (g.c || [])[b], km = A && B ? hav2(A, B) : 300, ce = n => (D.citiesEn || [])[n] || D.cities[n];
+  if (m === 'coach' || m === 'van') return {p:0, t:`เดินทางโดย${m === 'van' ? 'รถตู้' : 'รถโค้ช'}สู่${D.cities[b]} (~${Math.round(km * 1.25)} กม.)`, mode:'coach', min:Math.round(km * 1.25 / 70 * 60) + 30};
+  if (m === 'flight') return {p:r100(Math.min(9000, 1500 + km * 2.2)), t:`บินภายในประเทศ ${ce(a)} – ${ce(b)}`, mode:'flight', min:Math.round(km / 700 * 60) + 180, from:A ? [A[0] + .08, A[1] + .1] : undefined, at:B ? [B[0] - .08, B[1] + .1] : undefined};
+  if (m === 'train') return {p:r100(Math.max(800, km * 4)), t:`นั่งรถไฟ ${ce(a)} – ${ce(b)}`, mode:'train', min:Math.round(km / 110 * 60) + 60, from:A, at:B};
+  return {p:r100(Math.max(600, km * 6)), t:`ล่องเรือ/เฟอร์รี่สู่${D.cities[b]}`, mode:'boat', min:Math.round(km / 30 * 60) + 60, from:A, at:B};
+}
+/* รถประจำวัน */
+const DAY_VEH = [['auto','อัตโนมัติ (ตามจำนวนคน)'],['van','รถตู้ VIP (9 ที่นั่ง/คัน)'],['minibus','รถมินิบัส (20 ที่นั่ง/คัน)'],['bus','รถโค้ช/รถบัส (45 ที่นั่ง/คัน)']];
+const VEH_CAP = {van:9, minibus:20, bus:45}, VEH_RATE = {van:.45, minibus:.65, bus:1}, VEH_N = {van:'รถตู้', minibus:'รถมินิบัส', bus:'รถโค้ช'};
+const autoVeh = heads => heads <= 10 ? 'van' : heads <= 20 ? 'minibus' : 'bus';
+const dayVeh = (st, i, heads) => {const v = (st.dayVeh || {})[i]; return v && v !== 'auto' ? v : autoVeh(heads)};
 function rankActs(C, i, slot){
   const {st, D, di} = C, sh = shares(st.styles, STYLES), city = di.dayCity[i] ?? 0, base = dayBase(C, i);
   const used = new Set(); C.plan.forEach((d,j) => ['am','pm','ev'].forEach(k => {if (!(j === i && k === slot) && d[k] >= 0) used.add(d[k])}));
@@ -367,10 +383,14 @@ function calc(st, C, o = {}){
   const tl = Math.max(1, Math.ceil(pax / Math.max(f.tlRatio, 1)));
   const heads = pax + tl, buses = Math.ceil(heads / 45);
   const sizeF = heads <= 10 ? .45 : heads <= 20 ? .65 : heads <= 35 ? .85 : 1;
-  const vehDay = (heads > 45 ? D.coach * buses : D.coach * sizeF) * fx;
-  const landDays = di.types.filter(t => !['departN','home'].includes(t)).length;
-  const veh = heads <= 10 ? 'รถตู้' : heads <= 20 ? 'รถมินิบัส' : heads <= 45 ? 'รถโค้ช' : `รถโค้ช ${buses} คัน`;
-  const ground = L('ground', `${veh}พร้อมคนขับ ${landDays} วัน`, `${fmt(vehDay)} บาท/วัน ÷ ${pax} คน`, vehDay * landDays / pax);
+  const landIdx = di.types.map((t, i) => ['departN','home'].includes(t) ? -1 : i).filter(i => i >= 0), landDays = landIdx.length;
+  const vcount = {}; let vehTot = 0;
+  landIdx.forEach(i => {const v = dayVeh(st, i, heads), n = Math.ceil(heads / VEH_CAP[v]), auto = !((st.dayVeh || {})[i] && st.dayVeh[i] !== 'auto');
+    vehTot += (auto && v !== 'van' && heads <= 45 ? D.coach * sizeF : D.coach * VEH_RATE[v] * n) * fx; vcount[v] = (vcount[v] || 0) + 1});
+  const vehDay = vehTot / Math.max(landDays, 1);
+  const vmain = Object.keys(vcount).sort((a, b) => vcount[b] - vcount[a])[0] || 'bus', vn = Math.ceil(heads / VEH_CAP[vmain]);
+  const veh = VEH_N[vmain] + (vn > 1 ? ` ${vn} คัน` : '') + (Object.keys(vcount).length > 1 ? ' (บางวันใช้' + Object.keys(vcount).filter(k => k !== vmain).map(k => VEH_N[k]).join('/') + ')' : '');
+  const ground = L('ground', `${veh}พร้อมคนขับ ${landDays} วัน`, `เฉลี่ย ${fmt(vehDay)} บาท/วัน ÷ ${pax} คน`, vehTot / pax);
   let inter = 0; di.change.forEach((ch,i) => {if (!ch) return; const X = interFor(D, di.prevCity[i], di.dayCity[i]); if (X.p){inter += X.p * fx; L('ground', X.t, 'ต่อคน', X.p * fx)}});
   const guideTot = D.guide * landDays * fx;
   L('staff', `ไกด์ท้องถิ่น ${landDays} วัน`, `${fmt(D.guide * fx)} บาท/วัน ÷ ${pax} คน`, guideTot / pax);
@@ -893,8 +913,9 @@ function sched(i){
   const breakfast = (x = '') => R('07:00', 'รับประทานอาหารเช้า ณ ห้องอาหารของโรงแรม' + x, '', {k:'meal', s:'breakfast', x});
   const tz = D.tz ? ` <span class="hint">(เวลาท้องถิ่น${D.tz < 0 ? 'ช้ากว่า' : 'เร็วกว่า'}ไทย ${Math.abs(D.tz)} ชม.)</span>` : '';
   const transfer = X => {
-    R(now, `เช็กเอาท์ เดินทางสู่${X.mode === 'flight' ? 'สนามบิน' : 'สถานีรถไฟ'}`, '', {k:'text'});
-    const t0 = now; if (X.from) go(X.from, X.mode === 'flight' ? 'สนามบิน' : 'สถานีรถไฟ');
+    const place = X.mode === 'flight' ? 'สนามบิน' : X.mode === 'boat' ? 'ท่าเรือ' : 'สถานีรถไฟ';
+    R(now, `เช็กเอาท์ เดินทางสู่${place}`, '', {k:'text'});
+    const t0 = now; if (X.from) go(X.from, place);
     R(now, `<b>${esc(X.t)}</b>`, '', {k:'fly2', x:X});
     now = Math.max(now + 90, t0 + X.min); {const to = X.at || (g ? g.c[city] : null); if (pos && to) o.segs.push({a:pos, b:to, m:X.mode === 'train' ? 'train' : /boat|ferry/.test(X.mode) ? 'boat' : 'flight', day:i, from:D.cities[di.prevCity[i]] || '', to:D.cities[city]}); pos = to;}
     R(now, `ถึง${esc(D.cities[city])}`, '', {k:'text'});
@@ -966,7 +987,7 @@ const TICON = {
 };
 const TNAME = {bus:'รถโค้ช/รถบัส', van:'รถตู้', flight:'เครื่องบิน', train:'รถไฟ', boat:'เรือ'};
 const BOAT_RX = /ล่องเรือ|เรือ|ยอชต์|ล่องแก่ง|cruise|yacht|boat|ferry|abra|sailing|steamer/i;
-const vehicle = () => S.pax <= 12 ? 'van' : 'bus';
+const vehicle = day => {const tl = C && C.cost ? C.cost.tl : 1, v = day == null ? autoVeh(S.pax + tl) : dayVeh(S, day, S.pax + tl); return v === 'bus' ? 'bus' : 'van'};
 const tIcon = (k, live) => L.divIcon({className:'tico t-' + k, html:TICON[k], iconSize:live ? [26,26] : [30,30], iconAnchor:live ? [13,13] : [15,15]});
 const nearest = (pts, p) => pts.reduce((b, q) => {const d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; return d < b.d ? {d, q} : b}, {d:1e9, q:p}).q;
 const DAYC = ['#e63946','#f08c00','#2a9d8f','#3a86ff','#8338ec','#d6336c','#1d7a3a','#b5651d','#0a5c8f','#6c757d','#ff006e','#495057'];
@@ -1003,7 +1024,7 @@ function initMaps(){
       const color = live ? DAYC[c.day % DAYC.length] : col;
       const line = L.polyline(c.pts, {color, weight:4, opacity:.5, dashArray:'6 6'}).addTo(m);
       if (live) line.bindTooltip('วันที่ ' + (c.day + 1));
-      const vk = vehicle(), icons = c.legs.filter(x => Math.abs(x.a[0] - x.b[0]) + Math.abs(x.a[1] - x.b[1]) > (live ? .02 : .08)).map(x => L.marker([(x.a[0] + x.b[0]) / 2, (x.a[1] + x.b[1]) / 2], {icon:tIcon(vk, live), zIndexOffset:400}).addTo(m).bindTooltip(`วันที่ ${c.day + 1} · ${TNAME[vk]}${x.to ? ' → ' + esc(x.to) : ''}`));
+      const vk = vehicle(c.day), icons = c.legs.filter(x => Math.abs(x.a[0] - x.b[0]) + Math.abs(x.a[1] - x.b[1]) > (live ? .02 : .08)).map(x => L.marker([(x.a[0] + x.b[0]) / 2, (x.a[1] + x.b[1]) / 2], {icon:tIcon(vk, live), zIndexOffset:400}).addTo(m).bindTooltip(`วันที่ ${c.day + 1} · ${(((S.dayVeh || {})[c.day] || 'auto') === 'auto' ? TNAME[vk] : VEH_N[S.dayVeh[c.day]])}${x.to ? ' → ' + esc(x.to) : ''}`));
       if (!live && icons.length > 4) icons.forEach((ic, n) => {if (n % Math.ceil(icons.length / 4)) m.removeLayer(ic)});
       roadRoute(c.pts).then(r => {if (r && m._loaded !== false){line.setLatLngs(r); line.setStyle({dashArray:null, opacity:.9, weight:live ? 5 : 6}); icons.forEach(ic => ic.setLatLng(nearest(r, [ic.getLatLng().lat, ic.getLatLng().lng])))}});
     });
@@ -1018,6 +1039,15 @@ function initMaps(){
   });
 }
 
+function dayTransport(i){
+  const di = C.di, t = di.types[i]; if (['departN','home'].includes(t)) return '';
+  const heads = S.pax + C.cost.tl, cur = (S.dayVeh || {})[i] || 'auto', av = autoVeh(heads);
+  const vs = `<label class="dtr"><span>รถประจำวัน</span><select class="inp" data-dveh="${i}">${DAY_VEH.map(([v, n]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${v === 'auto' ? 'อัตโนมัติ: ' + VEH_N[av] + ' ' + Math.ceil(heads / VEH_CAP[av]) + ' คัน' : n + ' × ' + Math.ceil(heads / VEH_CAP[v]) + ' คัน'}</option>`).join('')}</select></label>`;
+  let ls = '';
+  if (di.change[i] && di.prevCity[i] != null){const k = legKey(C.D, di.prevCity[i], di.dayCity[i]), m = (S.legMode || {})[k] || 'auto', X = interFor(C.D, di.prevCity[i], di.dayCity[i]);
+    ls = `<label class="dtr"><span>ย้ายเมือง ${esc(C.D.cities[di.prevCity[i]])} → ${esc(C.D.cities[di.dayCity[i]])}</span><select class="inp" data-leg="${esc(k)}">${LEG_MODES.map(([v, n]) => `<option value="${v}" ${m === v ? 'selected' : ''}>${n}</option>`).join('')}</select><small class="hint">${X.mode === 'coach' ? 'รถ' : X.mode === 'flight' ? 'เครื่องบิน' : X.mode === 'train' ? 'รถไฟ' : 'เรือ'} · ~${dur(X.min)}${X.p ? ' · ~' + fmt(X.p) + ' บ./ท่าน' : ''}</small></label>`}
+  return `<div class="dtrs noprint">${vs}${ls}</div>`;
+}
 function v5(){
   const di = C.di, all = di.types.map((t,i) => sched(i));
   const km = all.reduce((a,o) => a + o.km, 0), mn = all.reduce((a,o) => a + o.min, 0), st = all.reduce((a,o) => a + o.stops, 0), wn = all.reduce((a,o) => a + o.warn.length, 0);
@@ -1026,7 +1056,7 @@ function v5(){
   <p class="hint">กติกา: นั่งรถต่อเนื่องไม่เกิน 2 ชม. ถ้าเกินระบบแทรกจุดพักให้อัตโนมัติ · งบอาหารต่อมื้อคำนวณจากสัดส่วนงบในขั้นที่ 2 (มื้อกลางวัน ~${fmt(C.mealB.lunch)} / มื้อค่ำ ~${fmt(C.mealB.dinner)} บ./ท่าน)</p>
   <div class="row noprint"><button class="btn p" data-a="replan">จัดโปรแกรมอัตโนมัติใหม่ (เส้นทางสั้นที่สุด)</button></div></div>
   ${G(C.D.id) ? `<div class="card"><h3>แผนที่เส้นทางทั้งทริป</h3><p class="hint">เส้นสีตามวัน · เส้นทึบ = ถนนจริง · เส้นประ = บิน/รถไฟ · ไอคอนบนเส้น = ยานพาหนะช่วงนั้น (ชี้เพื่อดูว่าจากไหนไปไหน) · หมุดตัวเลข = เมืองที่พัก</p><div class="lmap live" data-mode="live"></div><div class="mlg">${di.types.map((t,i) => `<span><i style="background:${DAYC[i % DAYC.length]}"></i>วันที่ ${i + 1}</span>`).join('')}<span class="tlg">${['bus','van','flight','train','boat'].map(k => `<span class="tico t-${k} sm">${TICON[k]}</span>${TNAME[k]}`).join(' ')}</span></div></div>` : ''}
-  <div class="card">${di.types.map((t,i) => `<div class="day"><h3>วันที่ ${i + 1} <span class="hint">${thDate(addDays(S.start, i))}</span>${di.dayCity[i] != null ? `<span class="pill">${esc(C.D.cities[di.dayCity[i]])}</span>` : ''}${dayCost(i) ? `<span class="hint">อาหาร+กิจกรรม ${fmt(dayCost(i))} บ./ท่าน</span>` : ''}</h3>${dayStat(all[i])}<div class="tl">${timeline(i, all[i])}</div></div>`).join('')}</div>`;
+  <div class="card">${di.types.map((t,i) => `<div class="day"><h3>วันที่ ${i + 1} <span class="hint">${thDate(addDays(S.start, i))}</span>${di.dayCity[i] != null ? `<span class="pill">${esc(C.D.cities[di.dayCity[i]])}</span>` : ''}${dayCost(i) ? `<span class="hint">อาหาร+กิจกรรม ${fmt(dayCost(i))} บ./ท่าน</span>` : ''}</h3>${dayTransport(i)}${dayStat(all[i])}<div class="tl">${timeline(i, all[i])}</div></div>`).join('')}</div>`;
 }
 
 /* ---------- ขั้นที่ 6 ---------- */
@@ -1353,6 +1383,8 @@ document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.dsel){ onDestSel(el.dataset.dsel, el.value); return; }
   if (el.tagName === 'SELECT' && el.value === '__c'){ const inp = document.createElement('input'); inp.className = 'inp'; inp.id = el.id; [...el.attributes].filter(a => a.name.startsWith('data-')).forEach(a => inp.setAttribute(a.name, a.value)); inp.placeholder = 'พิมพ์ค่าที่ต้องการ แล้วกด Enter'; const prev = [...el.options].find(o => o.defaultSelected); inp.value = prev && prev.value !== '__c' ? prev.value : ''; el.replaceWith(inp); inp.focus(); inp.select(); return; }
+  if (el.dataset.dveh != null){ S.dayVeh = Object.assign({}, S.dayVeh, {[el.dataset.dveh]:el.value}); render(true); return; }
+  if (el.dataset.leg){ S.legMode = Object.assign({}, S.legMode, {[el.dataset.leg]:el.value}); S.dayKey = ''; render(true); return; }
   if (el.dataset.snote){ if (el.value){ S.styleNote = [S.styleNote, el.value].filter(x => (x || '').trim()).join(', '); render(true); } return; }
   if (el.dataset.aib){ S.ai = S.ai || {}; S.ai.b = Object.assign(S.ai.b || {}, {[el.dataset.aib]:el.value}); S.ai.prompt = aiCompose(S.ai.b); render(true); return; }
   if (el.dataset.k === 'name' || el.dataset.k === 'nameTh') S.nameAuto = false;
