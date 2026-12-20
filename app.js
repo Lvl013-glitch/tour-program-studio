@@ -1,6 +1,6 @@
 /* Tour Program Studio – app.js  (Version 1.0) */
 {
-const APP_VER = '2.1';
+const APP_VER = '2.2';
 const LS = {progs:'tps.programs.v1', draft:'tps.draft.v1', set:'tps.settings.v1', font:'tps.font'};
 const store = {
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
@@ -51,7 +51,9 @@ function newState(){
     alloc:{...PRESETS_ALLOC['มาตรฐาน']}, flight:null, ov:{eco:'', biz:'', first:'', dom:'', hotel:['','','']}, hotelSel:[null,null], tier:'auto', split:null,
     days:[], dayKey:'', nightHotel:[], nameAuto:true, nameSeed:0, fin:{...settings.fin}, notes:'', step:1, savedAt:null};
 }
+function regAIEarly(x){if (!x || !x.dest) return; const i = DESTS.findIndex(d => d.id === x.dest.id); if (i >= 0) DESTS[i] = x.dest; else DESTS.push(x.dest); GEO[x.dest.id] = x.geo; x.dest.airlines.forEach(([c]) => {if (!AIRLINES[c]) AIRLINES[c] = {n:c, q:7.5, pf:1, biz:3.5, first:0, web:'https://www.google.com/search?q=' + encodeURIComponent(c + ' airline')}})}
 function fix(st){
+  if (st && st.aiDest) regAIEarly(st.aiDest);
   const d = newState();
   for (const k in d) if (st[k] === undefined) st[k] = d[k];
   st.fin = Object.assign({...DEFAULT_FIN}, st.fin);
@@ -59,6 +61,7 @@ function fix(st){
   st.custom = Object.assign({name:'', city2:'', region:'europe'}, st.custom);
   return st;
 }
+Object.values(store.get('tps.aidests.v1', {})).forEach(x => {try{regAIEarly(x)}catch(e){}});
 let S = fix(store.get(LS.draft, null) || newState());
 
 /* ---------- ปลายทาง ---------- */
@@ -453,6 +456,135 @@ function recCards(){
     <button class="btn p" data-rec="${r.k}">ใช้โปรแกรมนี้</button></div>`}).join('')}</div></div>`;
 }
 
+/* ---------- AI: สร้างโปรแกรมด้วย Gemini ---------- */
+let MODELS = null, AI_BUSY = false;
+const AI_STORE = 'tps.aidests.v1';
+function regAI(x){
+  if (!x || !x.dest) return;
+  const i = DESTS.findIndex(d => d.id === x.dest.id); if (i >= 0) DESTS[i] = x.dest; else DESTS.push(x.dest);
+  GEO[x.dest.id] = x.geo; if (x.destEn) DEST_EN[x.dest.id] = x.destEn;
+  x.dest.airlines.forEach(([c]) => {if (!AIRLINES[c]) AIRLINES[c] = {n:c, q:7.5, pf:1, biz:3.5, first:0, web:'https://www.google.com/search?q=' + encodeURIComponent(c + ' airline')}});
+}
+async function pickModel(kind){
+  const pref = kind === 'image' ? settings.geminiImageModel : settings.geminiModel; if (pref) return pref;
+  if (!MODELS){try{const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=300', {headers:{'x-goog-api-key':settings.geminiKey}}); const j = await r.json(); MODELS = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''))}catch(e){MODELS = []}}
+  const ver = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
+  if (kind === 'image'){const c = MODELS.filter(n => /flash.*image/.test(n) && !/lite/.test(n)).sort((a,b) => ver(b) - ver(a) || a.length - b.length); return c[0] || 'gemini-2.5-flash-image'}
+  const c = MODELS.filter(n => /^gemini-[\d.]+-flash$/.test(n)).sort((a,b) => ver(b) - ver(a));
+  return c[0] || MODELS.find(n => /^gemini-[\d.]+-flash/.test(n) && !/image|audio|tts|live|lite|preview/.test(n)) || 'gemini-2.5-flash';
+}
+async function gemini(prompt, image){
+  if (!settings.geminiKey) throw new Error('ยังไม่ได้ใส่ Gemini API Key (กดปุ่ม "ตั้งค่า" ด้านบน)');
+  const model = await pickModel(image ? 'image' : 'text');
+  const call = async cfg => {const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':settings.geminiKey}, body:JSON.stringify({contents:[{parts:[{text:prompt}]}], generationConfig:cfg})}); const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status)); return j};
+  let j;
+  if (image){try{j = await call({responseModalities:['TEXT','IMAGE'], imageConfig:{aspectRatio:'16:9'}})}catch(e){j = await call({responseModalities:['TEXT','IMAGE']})}
+    const p = ((j.candidates || [])[0]?.content?.parts || []).find(x => x.inlineData || x.inline_data); if (!p) throw new Error('Gemini ไม่ได้ส่งรูปกลับมา'); const d = p.inlineData || p.inline_data; return `data:${d.mimeType || d.mime_type || 'image/png'};base64,${d.data}`}
+  j = await call({responseMimeType:'application/json', temperature:.7});
+  return ((j.candidates || [])[0]?.content?.parts || []).map(x => x.text || '').join('');
+}
+function aiPrompt(){
+  const a = S.ai || {}, org = origin(S);
+  return `คุณคือผู้เชี่ยวชาญจัดทัวร์กรุ๊ปพรีเมียมสำหรับลูกค้าคนไทย ออกเดินทางจาก${org.n}
+คำขอของลูกค้า: """${a.prompt || ''}"""
+ข้อมูลประกอบ: กรุ๊ป ${S.pax} ท่าน ราคาขายประมาณ ${fmt(S.price)} บาทต่อท่าน
+ตอบกลับเป็น JSON อย่างเดียว ห้ามมีข้อความอื่น ตามโครงสร้างนี้:
+{"title":"ชื่อโปรแกรมภาษาไทย","titleEn":"ชื่อภาษาอังกฤษสั้นเท่ 2-3 คำ","destEn":"ชื่อปลายทางภาษาอังกฤษตัวพิมพ์ใหญ่ เช่น HOKKAIDO","country":"ประเทศ",
+"currency":"JPY","thbPerUnit":0.23,"tzDiffFromThailand":2,"flightHours":6.5,"overnightOutbound":false,"overnightReturn":false,
+"ecoFareTHB":25000,"coachPerDayTHB":30000,"guidePerDayTHB":8000,"visa":{"thb":0,"note":"เงื่อนไขวีซ่าคนไทย"},"insuranceTHB":700,"season":"สรุปสภาพอากาศตามฤดู",
+"periods":[{"label":"ช่วงเวลา เช่น ปลาย ม.ค.–ก.พ.","months":[1,2],"why":"เหตุผลสั้นๆ"}],
+"airlines":[{"code":"TG","via":"D"}],
+"cities":[{"name":"ชื่อเมืองภาษาไทย","nameEn":"CITY","lat":0,"lng":0,"nights":2,"airport":{"iata":"XXX","lat":0,"lng":0}}],
+"transfers":[{"from":0,"to":1,"mode":"coach","note":"วิธีเดินทางและเวลา","thb":0,"minutes":120}],
+"attractions":[{"name":"ชื่อไทย (English Name)","city":0,"style":"culture","priceTHB":0,"hours":2,"lat":0,"lng":0,"desc":"คำบรรยายชวนเที่ยว 1-2 ประโยค","highlight":true}],
+"shopping":[{"name":"ชื่อไทย (English Name)","city":0,"style":"shopping","priceTHB":0,"hours":2.5,"lat":0,"lng":0,"desc":"","highlight":false}],
+"hotels":[{"name":"ชื่อโรงแรมจริง","city":0,"stars":4,"area":"ย่าน","priceTHBPerRoomNight":8000,"rating":8.5,"lat":0,"lng":0}],
+"restaurants":[{"name":"ชื่อร้านจริง","city":0,"meal":"LD","cuisine":"ประเภทอาหาร","priceTHB":1500,"lat":0,"lng":0,"tags":"food"}]}
+กติกา: ใช้สถานที่ โรงแรม ร้านอาหาร ที่มีอยู่จริงและพิกัดจริง (ทศนิยม 4 ตำแหน่ง) · city คือลำดับในรายการ cities (เริ่ม 0) · style เลือกจาก wellness, adventure, shopping, football, newera, culture, food, nature, luxury · stars 3-6 (6 = ลักชัวรี 5 ดาวขึ้นไป) · meal เป็น L, D หรือ LD · ราคาเป็นบาทต่อคน (ประมาณการ) · periods 3 ช่วง · cities เรียงตามเส้นทาง · attractions 12-20 แห่ง · shopping 4-8 แห่ง · hotels 2-4 แห่งต่อเมือง หลายระดับราคา · restaurants 3-5 ร้านต่อเมือง · airlines 3-6 สายการบินที่บินจากกรุงเทพฯ จริง (via = "D" ถ้าบินตรง หรือรหัส IATA ของเมืองที่ต่อเครื่อง) · transfers ระหว่างเมืองที่ติดกัน mode เป็น coach, train หรือ flight · overnightOutbound = true ถ้าเที่ยวบินขาไปปกติออกช่วงกลางคืน`;
+}
+function aiParse(t){const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('ไม่พบ JSON ในคำตอบ'); return JSON.parse(t.slice(a, b + 1))}
+function aiSet(j){
+  j.cities = (j.cities || []).filter(c => isFinite(c.lat) && isFinite(c.lng)); if (!j.cities.length) throw new Error('คำตอบไม่มีรายชื่อเมือง');
+  const items = [...(j.attractions || []), ...(j.shopping || []).map(x => ({...x, style:'shopping'}))].filter(x => x && x.name);
+  S.ai = Object.assign(S.ai || {}, {json:j, at:new Date().toISOString(), sel:{period:0, cities:j.cities.map(() => true), nights:j.cities.map(c => Math.max(1, Math.round(+c.nights || 1))), items:Object.fromEntries(items.map(x => [x.name, x.highlight !== false]))}});
+}
+async function aiRun(){
+  if (AI_BUSY) return; const ta = $('#ai_prompt'); S.ai = S.ai || {}; if (ta) S.ai.prompt = ta.value;
+  if (!(S.ai.prompt || '').trim()){toast('กรุณาพิมพ์ความต้องการของทริปก่อน'); return}
+  AI_BUSY = true; render(true);
+  try{aiSet(aiParse(await gemini(aiPrompt()))); toast('Gemini แนะนำโปรแกรมแล้ว เลือกเมืองและสถานที่ด้านล่างได้เลย')}
+  catch(e){toast('ทำไม่สำเร็จ: ' + e.message)}
+  AI_BUSY = false; render(true);
+}
+const VSTYLE = new Set(STYLES.map(x => x.k));
+function aiBuild(){
+  const j = S.ai.json, sl = S.ai.sel, keep = j.cities.map((c,i) => sl.cities[i] ? i : -1).filter(i => i >= 0);
+  if (!keep.length){toast('เลือกอย่างน้อย 1 เมือง'); return}
+  const map = {}; keep.forEach((o,n) => map[o] = n);
+  const id = 'ai-' + hash(JSON.stringify(keep.map(i => j.cities[i].nameEn || j.cities[i].name)) + j.title).toString(36);
+  const items = [...(j.attractions || []), ...(j.shopping || []).map(x => ({...x, style:'shopping'}))].filter(x => x && x.name && sl.items[x.name] && map[x.city] != null);
+  const geo = {c:keep.map(i => [+j.cities[i].lat, +j.cities[i].lng]), inter:'coach', theme:'culture', act:{}, h:{}, r:{}, interAt:{}};
+  const ap = c => c && c.airport && isFinite(c.airport.lat) ? [+c.airport.lat, +c.airport.lng] : [+c.lat, +c.lng];
+  geo.ap = ap(j.cities[keep[0]]); geo.ap2 = ap(j.cities[keep[keep.length - 1]]);
+  const act = items.map(x => {const st = VSTYLE.has(x.style) ? x.style : 'culture'; if (isFinite(x.lat)) geo.act[x.name] = [+x.lat, +x.lng]; return [x.name, map[x.city], st, Math.max(0, +x.priceTHB || 0), Math.min(10, Math.max(.5, +x.hours || 2)), '', x.desc || '', x.highlight ? 1 : 0]});
+  const hotels = (j.hotels || []).filter(h => map[h.city] != null).map(h => {if (isFinite(h.lat)) geo.h[h.name] = [+h.lat, +h.lng]; return [h.name, map[h.city], Math.min(6, Math.max(3, Math.round(+h.stars || 4))), h.area || '', Math.max(1500, +h.priceTHBPerRoomNight || 6000), +h.rating || 8]});
+  keep.forEach((o,n) => {if (!hotels.some(h => h[1] === n)) hotels.push([`โรงแรม 4★ ใจกลาง${j.cities[o].name}`, n, 4, 'ใส่ชื่อจริงหลังเช็กราคา', 7000, 8])});
+  const rest = (j.restaurants || []).filter(r => map[r.city] != null).map(r => {if (isFinite(r.lat)) geo.r[r.name] = [+r.lat, +r.lng]; const pr = Math.max(150, +r.priceTHB || 1000); return [r.name, map[r.city], /^(L|D|LD)$/.test(r.meal) ? r.meal : 'LD', r.cuisine || '', pr, String(r.tags || 'food'), pr > 5000 ? 4 : pr > 2500 ? 3 : pr > 1200 ? 2 : 1]});
+  rest.push(['ร้านอาหารจีน/ไทย สำหรับกรุ๊ป', -1, 'LD', 'จีน/ไทย', 900, '', 1]);
+  const interBy = {}; (j.transfers || []).forEach(t => {const a = map[t.from], b = map[t.to]; if (a == null || b == null) return; const mode = /flight|train/.test(t.mode) ? t.mode : 'coach'; interBy[a + '>' + b] = {p:+t.thb || 0, t:t.note || 'เดินทางสู่' + j.cities[t.to].name, mode, min:Math.max(60, +t.minutes || 180) + (mode === 'flight' ? 120 : 30)}; if (mode === 'flight') geo.interAt[a + '>' + b] = {from:ap(j.cities[t.from]), at:ap(j.cities[t.to])}});
+  const cnt = {}; act.forEach(a => cnt[a[2]] = (cnt[a[2]] || 0) + 1); geo.theme = Object.keys(cnt).sort((a,b) => cnt[b] - cnt[a])[0] || 'culture';
+  const dest = {id, n:j.title || 'โปรแกรมจาก AI', flag:'✦', iata:(j.cities[keep[0]].airport || {}).iata || '', cities:keep.map(i => j.cities[i].name), citiesEn:keep.map(i => (j.cities[i].nameEn || j.cities[i].name).toUpperCase()), cityIata:keep.map(i => (j.cities[i].airport || {}).iata || ''),
+    cur:j.currency || '', fx:+j.thbPerUnit || 0, tz:+j.tzDiffFromThailand || 0, fh:+j.flightHours || 8, out:!!j.overnightOutbound, back:!!j.overnightReturn, eco:+j.ecoFareTHB || 25000, coach:+j.coachPerDayTHB || 25000, guide:+j.guidePerDayTHB || 7000,
+    visa:{p:+(j.visa || {}).thb || 0, t:(j.visa || {}).note || 'ตรวจสอบเงื่อนไขวีซ่า'}, ins:+j.insuranceTHB || 800, inter:{p:0, t:'นั่งรถ'}, interBy, peak:[], season:j.season || '', ai:true,
+    airlines:((j.airlines || []).filter(a => a && a.code).map(a => [String(a.code).toUpperCase(), a.via || 'D'])).concat([['TG','D']]).filter((a,i,arr) => arr.findIndex(b => b[0] === a[0]) === i).slice(0, 6), hotels, rest, act};
+  const x = {dest, geo, destEn:j.destEn || dest.citiesEn[0]};
+  regAI(x); const lib = store.get(AI_STORE, {}); lib[id] = x; store.set(AI_STORE, lib);
+  const per = (j.periods || [])[sl.period] || {}, mo = +((per.months || [])[0]) || 0;
+  let st = addDays(today(), 45); if (mo){const t = parse(st); let y = t.getFullYear(); if (mo < t.getMonth() + 1 || (mo === t.getMonth() + 1 && t.getDate() > 10)) y++; st = `${y}-${pad(mo)}-10`}
+  const nights = keep.map(i => sl.nights[i]), N = nights.reduce((a,b) => a + b, 0) + 1 + (dest.out ? 1 : 0) + (dest.back ? 1 : 0);
+  const sty = Object.fromEntries(STYLES.map(x => [x.k, Math.min(10, Math.round((cnt[x.k] || 0) / Math.max(...Object.values(cnt), 1) * 10))]));
+  Object.assign(S, {destId:id, aiDest:x, flight:null, hotelSel:[], nightHotel:[], split:nights, start:st, end:addDays(st, N - 1), styles:sty, dayKey:'', nameAuto:false, name:j.titleEn || j.title, script:(j.titleEn || '').split(' ')[0] || '', coverTitle:x.destEn, tagline:j.title, tpl:null, ov:{eco:'', biz:'', first:'', dom:'', hotel:[]}});
+  render(); toast('สร้างโปรแกรมแล้ว ไปดูกำหนดการขั้นที่ 5 หรือใบนำเสนอขั้นที่ 7 ได้เลย');
+}
+function aiCard(){
+  const a = S.ai || {}, j = a.json, sl = a.sel || {};
+  const items = j ? [...(j.attractions || []).map(x => ({...x, k:'a'})), ...(j.shopping || []).map(x => ({...x, k:'s'}))] : [];
+  const itemRow = x => `<label class="aii ${sl.items && sl.items[x.name] ? 'on' : ''}"><input type="checkbox" data-aiitem="${esc(x.name)}" ${sl.items && sl.items[x.name] ? 'checked' : ''}><span><b>${esc(x.name)}</b>${x.highlight ? ' <span class="pill ok">ไฮไลต์</span>' : ''}<br><small>${esc((j.cities[x.city] || {}).name || '')} · ${STYLE_C[x.style] ? STYLE_C[x.style].n : 'ช้อปปิ้ง'} · ${+x.priceTHB ? fmt(x.priceTHB) + ' บ.' : 'ฟรี'} · ~${x.hours || 2} ชม.</small>${x.desc ? `<br><small>${esc(x.desc)}</small>` : ''}</span></label>`;
+  return `<div class="card aic"><div class="head"><div class="n">AI</div><div><h2>สร้างโปรแกรมด้วย AI (Gemini)</h2><p>พิมพ์ความต้องการเป็นภาษาไทย ระบบจะแนะนำช่วงเวลา เมือง สถานที่ท่องเที่ยว แหล่งช้อปปิ้ง โรงแรม และร้านอาหาร ให้เลือกก่อนสร้างโปรแกรม</p></div></div>
+  <textarea class="inp" id="ai_prompt" rows="3" placeholder="เช่น ทริปญี่ปุ่นฮอกไกโด 7 วัน ช่วงหิมะ เน้นออนเซ็น ช้อปปิ้ง และอาหารทะเล สำหรับผู้บริหาร 30 ท่าน">${esc(a.prompt || '')}</textarea>
+  <div class="row" style="margin-top:10px"><button class="btn p" data-a="airun" ${AI_BUSY ? 'disabled' : ''}>${AI_BUSY ? 'Gemini กำลังคิด… (10–40 วินาที)' : 'ให้ Gemini แนะนำโปรแกรม'}</button><button class="btn" data-a="aicopy">คัดลอก Prompt ไปใช้ในแอป Gemini</button><button class="btn" data-a="aipaste">วางคำตอบจาก Gemini</button></div>
+  ${settings.geminiKey ? '' : '<p class="hint">ยังไม่ได้เชื่อม Gemini API Key: ใส่ได้ที่ปุ่ม "ตั้งค่า" ด้านบน (ขอคีย์ฟรีที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>) หรือใช้ปุ่ม "คัดลอก Prompt" แล้วนำคำตอบมาวางแทนก็ได้</p>'}
+  ${j ? `<div class="aires"><h3>${esc(j.title || '')} <small class="hint">${esc(j.titleEn || '')}</small></h3>${j.season ? `<p class="hint">${esc(j.season)}</p>` : ''}
+   <h4>1) ช่วงเวลาเดินทางที่แนะนำ</h4><div class="row">${(j.periods || []).map((p,i) => `<button class="chip ${sl.period === i ? 'on' : ''}" data-aiper="${i}" title="${esc(p.why || '')}">${esc(p.label)}</button>`).join('')}</div>${(j.periods || [])[sl.period] ? `<p class="hint">${esc(j.periods[sl.period].why || '')}</p>` : ''}
+   <h4>2) เมืองในโปรแกรม (ติ๊กเลือก + จำนวนคืน)</h4><div class="aicity">${j.cities.map((c,i) => `<div class="${sl.cities[i] ? 'on' : ''}"><label><input type="checkbox" data-aicity="${i}" ${sl.cities[i] ? 'checked' : ''}> <b>${esc(c.name)}</b> <small>${esc(c.nameEn || '')}</small></label><div class="stepper"><button data-ainight="${i}" data-v="-1" aria-label="ลดคืน">−</button><input class="inp" readonly value="${sl.nights[i]}" aria-label="จำนวนคืน"><button data-ainight="${i}" data-v="1" aria-label="เพิ่มคืน">+</button></div></div>`).join('')}</div>
+   <h4>3) สถานที่ท่องเที่ยว</h4><div class="aiis">${items.filter(x => x.k === 'a').map(itemRow).join('')}</div>
+   <h4>4) แหล่งช้อปปิ้ง</h4><div class="aiis">${items.filter(x => x.k === 's').map(itemRow).join('')}</div>
+   <details class="more"><summary>โรงแรม (${(j.hotels || []).length}) และร้านอาหาร (${(j.restaurants || []).length}) ที่ระบบจะใช้เป็นตัวเลือก</summary><ul>${(j.hotels || []).map(h => `<li>${esc(h.name)} · ${stars(Math.min(6, Math.max(3, +h.stars || 4)))} · ${esc((j.cities[h.city] || {}).name || '')} · ~${fmt(h.priceTHBPerRoomNight)} บ./คืน</li>`).join('')}${(j.restaurants || []).map(r => `<li>${esc(r.name)} · ${esc(r.cuisine || '')} · ~${fmt(r.priceTHB)} บ.</li>`).join('')}</ul></details>
+   <div class="row" style="margin-top:12px"><button class="btn c" data-a="aibuild">สร้างโปรแกรมจากที่เลือก</button><span class="hint">ราคาและพิกัดมาจาก Gemini ควรตรวจสอบก่อนขาย · สร้างรูปได้ที่ขั้นที่ 7 ปุ่ม "สร้างรูปที่ยังขาดด้วย Gemini"</span></div></div>` : ''}</div>`;
+}
+async function genPhoto(slot, label){
+  if (!settings.geminiKey){toast('ใส่ Gemini API Key ในหน้าตั้งค่าก่อน'); return false}
+  const D = C.D, place = `${label}${D.citiesEn ? '' : ''}, ${DEST_EN[D.id] || D.n}`;
+  const kind = slot.includes('|hotel|') ? 'luxury hotel exterior and lobby' : slot.includes('|food|') || slot.includes('|rest|') ? 'gourmet restaurant dish, food photography' : slot.includes('|cover|') ? 'breathtaking wide panorama, travel magazine cover' : 'famous travel destination photograph';
+  const url = await gemini(`Create a realistic professional ${kind} of ${place}. Bright natural light, vivid colors, wide 16:9 composition, high detail. No text, no logos, no watermark, no close-up faces.`, true);
+  const im = new Image(); await new Promise((ok, no) => {im.onload = ok; im.onerror = no; im.src = url});
+  const k = Math.min(1, 1400 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+  cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); const out = cv.toDataURL('image/jpeg', .82);
+  UP[slot] = out; await IDB.put(slot, out); return true;
+}
+async function genAll(){
+  if (AI_BUSY) return; if (!settings.geminiKey){toast('ใส่ Gemini API Key ในหน้าตั้งค่าก่อน'); return}
+  const D = C.D, need = [], ph = PHO(D.id), add = (slot, list, label) => {if (!UP[slot] && !(list || []).length && !need.some(x => x[0] === slot)) need.push([slot, label])};
+  add(D.id + '|cover|0', ph.cover, DEST_EN[D.id] || D.n);
+  expList().forEach(a => add(D.id + '|act|' + a[0] + '|0', actPics(D, a), a[0]));
+  C.plan.forEach((p,i) => ['am','pm','ev'].forEach(k => {const a = D.act[p[k]]; if (a) add(D.id + '|act|' + a[0] + '|0', actPics(D, a), a[0])}));
+  hotelGroups().forEach(g => add(D.id + '|hotel|' + g.h[0] + '|0', hotelPics(D, g.h), g.h[0]));
+  if (!need.length){toast('ทุกช่องมีรูปแล้ว'); return}
+  AI_BUSY = true; let ok = 0;
+  for (let n = 0; n < need.length; n++){toast(`Gemini กำลังสร้างรูป ${n + 1}/${need.length}: ${need[n][1]}`); try{if (await genPhoto(need[n][0], need[n][1])) ok++}catch(e){toast('สร้างรูปไม่สำเร็จ: ' + e.message); break}}
+  AI_BUSY = false; render(true); toast(`สร้างรูปเสร็จ ${ok}/${need.length} รูป`);
+}
+
 /* ---------- โปรแกรมต้นแบบ ---------- */
 function tplGallery(){
   if (typeof TEMPLATES === 'undefined') return '';
@@ -479,7 +611,7 @@ function applyTemplate(id){
 /* ---------- ขั้นที่ 1 ---------- */
 function v1(){
   const D = C.D, di = C.di, durs = [4,5,6,7,8,9,10,12];
-  return `${tplGallery()}<div class="card">${head(1, 'ข้อมูลทริป', 'ตั้งชื่อ เลือกต้นทาง–ปลายทาง ราคาต่อท่าน จำนวนคน และวันเดินทาง')}
+  return `${aiCard()}${tplGallery()}<div class="card">${head(1, 'ข้อมูลทริป', 'ตั้งชื่อ เลือกต้นทาง–ปลายทาง ราคาต่อท่าน จำนวนคน และวันเดินทาง')}
   <label class="lbl" for="f_name">ชื่อโปรแกรม <span class="hint">(ระบบตั้งให้อัตโนมัติตามปลายทางและสไตล์ แก้เองได้)</span></label>
   <div class="row"><input class="inp" id="f_name" data-k="name" value="${esc(S.name)}" style="flex:1 1 260px;font:700 1.2rem Prompt"><button class="btn" data-a="rename">คิดชื่อใหม่</button></div>
   <p class="hint" style="margin:6px 0 0">${esc(C.tag)}</p>
@@ -685,7 +817,7 @@ function initMaps(){
     el.innerHTML = '';
     const m = L.map(el, {zoomControl:live, dragging:live, scrollWheelZoom:false, doubleClickZoom:live, boxZoom:false, keyboard:false, touchZoom:live, tap:false, zoomSnap:.25});
     el._map = m;
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {attribution:'© OpenStreetMap contributors © CARTO', subdomains:'abcd', maxZoom:19, crossOrigin:true}).addTo(m);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap contributors', maxZoom:19, crossOrigin:true}).addTo(m);
     const segs = [], bounds = [];
     C.di.types.forEach((t,i) => sched(i).segs.forEach(x => segs.push(x)));
     const chains = []; let ch = null;
@@ -789,7 +921,7 @@ const IDB = {db:null,
 const PHO = id => (typeof PHOTOS !== 'undefined' && PHOTOS[id]) || {};
 function pic(slot, list, n, cls = '', label = ''){
   const src = UP[slot] || (list || [])[n];
-  return `<figure class="ph ${cls}${src ? '' : ' nf'}" data-slot="${esc(slot)}">${src ? `<img src="${esc(src)}" alt="${esc(label)}" onerror="this.parentNode.classList.add('nf');this.remove()">` : ''}<figcaption>${esc(label)}</figcaption>${S.editPhotos ? '<button class="phb" data-pick="' + esc(slot) + '">เปลี่ยนรูป</button>' + (UP[slot] ? '<button class="phb x" data-unpick="' + esc(slot) + '">ใช้รูปเดิม</button>' : '') : ''}</figure>`;
+  return `<figure class="ph ${cls}${src ? '' : ' nf'}" data-slot="${esc(slot)}">${src ? `<img src="${esc(src)}" alt="${esc(label)}" onerror="this.parentNode.classList.add('nf');this.remove()">` : ''}<figcaption>${esc(label)}</figcaption>${S.editPhotos ? `<div class="phbs"><button class="phb" data-pick="${esc(slot)}">อัปโหลดรูป</button>${slot.startsWith('logo') ? '' : `<button class="phb gm" data-gen="${esc(slot)}" data-label="${esc(label)}">สร้างด้วย Gemini</button><a class="phb" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(label + ' ' + (C && C.D ? (DEST_EN[C.D.id] || C.D.n) : ''))}" target="_blank" rel="noopener">ค้นหารูป Google</a>`}${UP[slot] ? `<button class="phb x" data-unpick="${esc(slot)}">ใช้รูปเดิม</button>` : ''}</div>` : ''}</figure>`;
 }
 const actPics = (D, a) => (PHO(D.id).act || {})[a[0]] || [];
 const hotelPics = (D, h) => (PHO(D.id).hotel || {})[h[0]] || [];
@@ -942,7 +1074,7 @@ const foot = () => `<div class="pg-f"><span>${esc(settings.company || S.name || 
 function v7(){
   pgNo = 0;
   const th = THEMES[S.theme] || THEMES.ocean;
-  return `<div class="card noprint"><div class="row"><button class="btn p" data-a="print">พิมพ์ / บันทึกเป็น PDF</button><button class="btn ${S.editPhotos ? 'c' : ''}" data-a="editph">${S.editPhotos ? '✓ กำลังเปลี่ยนรูป (กดอีกครั้งเพื่อจบ)' : 'เปลี่ยนรูปภาพ'}</button><button class="btn" data-a="copytext">คัดลอกข้อความ (LINE)</button><button class="btn" data-a="copylink">คัดลอกลิงก์โปรแกรม</button><button class="btn c" data-a="save">บันทึกโปรแกรม</button></div>
+  return `<div class="card noprint"><div class="row"><button class="btn p" data-a="print">พิมพ์ / บันทึกเป็น PDF</button><button class="btn" data-a="genall">สร้างรูปที่ยังขาดด้วย Gemini</button><button class="btn ${S.editPhotos ? 'c' : ''}" data-a="editph">${S.editPhotos ? '✓ กำลังเปลี่ยนรูป (กดอีกครั้งเพื่อจบ)' : 'เปลี่ยนรูปภาพ'}</button><button class="btn" data-a="copytext">คัดลอกข้อความ (LINE)</button><button class="btn" data-a="copylink">คัดลอกลิงก์โปรแกรม</button><button class="btn c" data-a="save">บันทึกโปรแกรม</button></div>
     <div class="row" style="margin-top:12px"><span class="hint">ธีมสี:</span>${Object.keys(THEMES).map(k => `<button class="chip ${S.theme === k ? 'on' : ''}" data-theme="${k}"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${THEMES[k][0]};margin-right:6px"></i>${THEME_N[k]}</button>`).join('')}</div>
     <div class="g3" style="margin-top:8px"><div><label class="lbl" for="b_tier">ระดับแพ็กเกจ</label><select class="inp" id="b_tier" data-k="tierLabel">${['','L','XL','XXL','Premium','VIP'].map(x => `<option value="${x}" ${S.tierLabel === x ? 'selected' : ''}>${x || '— ไม่แสดง —'}</option>`).join('')}</select></div>
     <div><label class="lbl" for="b_script">คำบนปก (ตัวเขียน)</label><input class="inp" id="b_script" data-k="script" value="${esc(S.script || '')}" placeholder="${esc(autoName(S, C).name.split(' ')[0])}"></div>
@@ -992,6 +1124,11 @@ function summaryText(){
 function settingsModal(){
   modal(`<div class="row" style="justify-content:space-between"><h2>ตั้งค่า</h2><button class="btn s" data-a="close">ปิด</button></div>
   <h3>ข้อมูลบริษัท (แสดงในใบนำเสนอลูกค้า)</h3><div class="g2">${[['company','ชื่อบริษัท'],['phone','เบอร์โทร'],['line','LINE ID'],['email','อีเมล']].map(([k,n]) => `<div><label class="lbl" for="set_${k}">${n}</label><input class="inp" id="set_${k}" data-set="${k}" value="${esc(settings[k])}"></div>`).join('')}</div>
+  <h3 style="margin-top:20px">เชื่อมต่อ Gemini (สร้างโปรแกรมและรูปด้วย AI)</h3><p class="hint">ขอคีย์ฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> · คีย์จะเก็บไว้เฉพาะในเบราว์เซอร์เครื่องนี้ ไม่ถูกส่งไปที่อื่นนอกจาก Google</p>
+  <div class="g3"><div><label class="lbl" for="set_gk">Gemini API Key</label><input class="inp" type="password" autocomplete="off" id="set_gk" data-set="geminiKey" value="${esc(settings.geminiKey || '')}"></div>
+  <div><label class="lbl" for="set_gm">รุ่นสร้างข้อความ (เว้นว่าง = อัตโนมัติ)</label><input class="inp" id="set_gm" data-set="geminiModel" value="${esc(settings.geminiModel || '')}" placeholder="เช่น gemini-2.5-flash"></div>
+  <div><label class="lbl" for="set_gi">รุ่นสร้างรูป (เว้นว่าง = อัตโนมัติ)</label><input class="inp" id="set_gi" data-set="geminiImageModel" value="${esc(settings.geminiImageModel || '')}" placeholder="เช่น gemini-3.1-flash-image"></div></div>
+  <label class="lbl" for="set_sp">ข้อความกล่อง SPECIAL วันแรก</label><input class="inp" id="set_sp" data-set="specialText" value="${esc(settings.specialText || '')}" placeholder="บริการ FAST TRACK และห้องรับรอง THE CORAL LOUNGE SUVARNABHUMI …">
   <h3 style="margin-top:20px">ค่าเริ่มต้นการเงิน (สำหรับโปรแกรมใหม่)</h3><div class="g3">${FIN_FIELDS.map(([k,n]) => `<div><label class="lbl" for="sf_${k}">${n}</label><input class="inp" id="sf_${k}" data-setfin="${k}" inputmode="decimal" value="${settings.fin[k]}"></div>`).join('')}</div>
   <div class="row" style="margin-top:16px"><button class="btn p" data-a="applyfin">ใช้ค่าเหล่านี้กับโปรแกรมที่เปิดอยู่ด้วย</button></div>
   <h3 style="margin-top:20px">ข้อมูลราคา</h3><p class="hint">ราคาตั๋ว โรงแรม ร้านอาหาร และกิจกรรมเป็นค่าประมาณการในระบบ (Version ${APP_VER}) ทุกตัวเลือกมีลิงก์ไปเช็กราคาจริง และมีช่อง "ราคาจริงที่เช็กได้" เพื่อแทนที่ค่าประมาณการ</p>`);
@@ -1011,6 +1148,7 @@ function readVal(el){
 }
 document.addEventListener('input', e => {
   const el = e.target;
+  if (el.id === 'ai_prompt'){ S.ai = S.ai || {}; S.ai.prompt = el.value; saveDraft(); return; }
   if (el.dataset.k && el.type === 'range'){
     setPath(el.dataset.k, +el.value);
     const [grp] = el.dataset.k.split('.'), list = grp === 'styles' ? STYLES : ALLOCS, sh = shares(S[grp], list);
@@ -1035,9 +1173,11 @@ document.addEventListener('change', e => {
     if (s === 'am' && C.D.act[+el.value] && C.D.act[+el.value][4] >= 6) S.days[+i].pm = -2;
     if (s === 'am' && S.days[+i].pm === -2 && !(C.D.act[+el.value] && C.D.act[+el.value][4] >= 6)) S.days[+i].pm = -1;
     render(true);
+  } else if (el.dataset.aiitem != null){ S.ai.sel.items[el.dataset.aiitem] = el.checked; saveDraft(); el.closest('.aii').classList.toggle('on', el.checked);
+  } else if (el.dataset.aicity != null){ S.ai.sel.cities[+el.dataset.aicity] = el.checked; render(true);
   } else if (el.dataset.night != null){
     const k = +el.dataset.night, c = C.di.nightCity[k]; S.nightHotel[k] = C.hotels[c] && C.hotels[c][0] === el.value ? null : el.value; render(true);
-  } else if (el.dataset.set){ settings[el.dataset.set] = el.value; store.set(LS.set, settings); }
+  } else if (el.dataset.set){ settings[el.dataset.set] = el.value.trim(); if (el.dataset.set === 'geminiKey') MODELS = null; store.set(LS.set, settings); }
   else if (el.dataset.setfin){ settings.fin[el.dataset.setfin] = +el.value || 0; store.set(LS.set, settings); }
 });
 document.addEventListener('click', e => {
@@ -1063,6 +1203,14 @@ document.addEventListener('click', e => {
   else if (d.a === 'editph'){ S.editPhotos = !S.editPhotos; render(true); }
   else if (d.pick){ pickPhoto(d.pick); }
   else if (d.unpick){ delete UP[d.unpick]; IDB.put(d.unpick, null); render(true); }
+  else if (d.a === 'airun') aiRun();
+  else if (d.a === 'aicopy'){ const ta = $('#ai_prompt'); S.ai = S.ai || {}; if (ta) S.ai.prompt = ta.value; copy(aiPrompt(), 'คัดลอก Prompt แล้ว นำไปวางในแอป Gemini แล้วคัดลอกคำตอบกลับมากด "วางคำตอบจาก Gemini"'); window.open('https://gemini.google.com/app', '_blank'); }
+  else if (d.a === 'aipaste'){ modal(`<h2>วางคำตอบจาก Gemini</h2><p class="hint">คัดลอกคำตอบทั้งหมดจาก Gemini (ที่เป็น JSON) มาวางในช่องนี้</p><textarea class="inp" id="ai_paste" rows="12"></textarea><div class="row" style="margin-top:12px"><button class="btn p" id="ai_ok">นำเข้า</button><button class="btn" data-a="close">ยกเลิก</button></div>`); $('#ai_ok').onclick = () => {try{aiSet(aiParse($('#ai_paste').value)); closeModal(); render(true); toast('นำเข้าคำแนะนำแล้ว')}catch(e){toast('อ่านคำตอบไม่ได้: ' + e.message)}}; }
+  else if (d.a === 'aibuild') aiBuild();
+  else if (d.aiper != null){ S.ai.sel.period = +d.aiper; render(true); }
+  else if (d.ainight != null){ const i = +d.ainight; S.ai.sel.nights[i] = Math.max(1, Math.min(10, S.ai.sel.nights[i] + +d.v)); render(true); }
+  else if (d.a === 'genall') genAll();
+  else if (d.gen){ (async () => {toast('Gemini กำลังสร้างรูป: ' + d.label); try{await genPhoto(d.gen, d.label); render(true); toast('สร้างรูปแล้ว')}catch(e){toast('สร้างรูปไม่สำเร็จ: ' + e.message)}})(); }
   else if (d.a === 'rename'){ S.nameSeed = (S.nameSeed || 0) + 1; S.nameAuto = true; render(true); }
   else if (d.open){ const p = progs().find(x => x.id === d.open); if (p){ S = fix(JSON.parse(JSON.stringify(p))); delete S.summary; closeModal(); render(); toast('เปิดโปรแกรม ' + p.name); } }
   else if (d.dup){ const p = progs().find(x => x.id === d.dup); if (p){ S = fix(JSON.parse(JSON.stringify(p))); delete S.summary; S.id = null; S.ver = 0; S.name = p.name + ' (สำเนา)'; closeModal(); render(); toast('สร้างสำเนาแล้ว อย่าลืมกดบันทึก'); } }
