@@ -334,12 +334,25 @@ h1,h2,h3{font-weight:600;letter-spacing:.2px}
 select.nm{font:600 1.05rem Prompt}
 .stepper select.inp{flex:1 1 auto;max-width:none;text-align:left;font:700 1.2rem Prompt;padding-right:34px}
 /* ปุ่มรูปแบบไอคอน */
-.phbs{left:auto;top:8px;right:8px;transform:none;flex-direction:row;gap:4px}
+.phbs{left:8px;top:auto;bottom:8px;right:auto;transform:none;flex-direction:row;gap:4px}
 .phb{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid #0002;background:#fffffff0;color:#1d252c;display:grid;place-items:center;box-shadow:0 1px 4px #0003}
 .phb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .phb.gm{background:#1a73e8;border-color:#1a73e8;color:#fff}.phb.gm svg{fill:currentColor;stroke:none}
 .phb:hover{transform:scale(1.1)}
 .ph.busy::after{content:'Gemini กำลังวาด…';position:absolute;inset:0;display:grid;place-items:center;background:#0006;color:#fff;font:600 13px Prompt}
+.phbs{opacity:0;transition:opacity .15s}.ph:hover .phbs,.ph:focus-within .phbs,.ph.busy .phbs{opacity:1}
+@media (hover:none){.phbs{opacity:1}}
+.ph:hover{outline:2px solid #1a73e880;outline-offset:-2px}
+.cv-title,.cv-tier,.cv-badge,.cv-logos{pointer-events:none}.cv-logos .ph{pointer-events:auto}
+/* แถบเครื่องมือใบนำเสนอ */
+.tb7 .btn{display:inline-flex;align-items:center;gap:8px}.tb7 .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tb7-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding-right:44px}
+.tb7-main,.tb7-share{display:flex;gap:8px;flex-wrap:wrap}.tb7-share .btn{border-color:var(--line);color:var(--ink)}
+.tb7-photo{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sand)}
+.tb7-photo b{display:block;font-family:Prompt}.tb7-photo .hint{display:block}
+.gmb{background:#1a73e8;border-color:#1a73e8;color:#fff}.gmb svg{fill:currentColor!important;stroke:none!important}
+.tb7-theme{display:flex;align-items:center;gap:8px;margin-top:14px}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.sw.on{box-shadow:0 0 0 2px var(--ink)}
 /* ย่อ/ขยาย */
 .tg{position:absolute;top:16px;right:16px;z-index:5;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:600 1.1rem/1 Prompt;cursor:pointer;display:grid;place-items:center}
 .tg:hover{color:var(--sea);border-color:var(--sea)}
@@ -426,6 +439,6 @@ select.nm{font:600 1.05rem Prompt}
 <script src="geo.js?v=2.3"></script>
 <script src="templates.js?v=2.3"></script>
 <script src="trips.js?v=2.3"></script>
-<script src="app.js?v=2.4.3"></script>
+<script src="app.js?v=2.5"></script>
 </body>
 </html>

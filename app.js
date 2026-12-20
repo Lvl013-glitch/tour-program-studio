@@ -657,12 +657,16 @@ async function genPhoto(slot, label){
   cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); const out = cv.toDataURL('image/jpeg', .82);
   UP[slot] = out; await IDB.put(slot, out); return true;
 }
-async function genAll(){
-  if (AI_BUSY) return; if (!settings.geminiKey){toast('ใส่ Gemini API Key ในหน้าตั้งค่าก่อน'); return}
+function missingSlots(){
   const D = C.D, need = [], ph = PHO(D.id), add = (slot, list, label) => {if (!UP[slot] && !(list || []).length && !genSrc(slot) && !need.some(x => x[0] === slot)) need.push([slot, label])};
   add(D.id + '|cover|0', ph.cover, DEST_EN[D.id] || D.n);
   expList().forEach(a => add(D.id + '|act|' + a[0] + '|0', actPics(D, a), a[0]));
   C.plan.forEach((p,i) => ['am','pm','ev'].forEach(k => {const a = D.act[p[k]]; if (a) add(D.id + '|act|' + a[0] + '|0', actPics(D, a), a[0])}));
+  return need;
+}
+async function genAll(){
+  if (AI_BUSY) return; if (!settings.geminiKey){toast('ใส่ Gemini API Key ในหน้าตั้งค่าก่อน'); return}
+  const need = missingSlots();
   if (!need.length){toast('ทุกช่องมีรูปแล้ว'); return}
   AI_BUSY = true; let ok = 0;
   for (let n = 0; n < need.length; n++){toast(`Gemini กำลังสร้างรูป ${n + 1}/${need.length}: ${need[n][1]}`); try{if (await genPhoto(need[n][0], need[n][1])) ok++}catch(e){toast('สร้างรูปไม่สำเร็จ: ' + e.message); break}}
@@ -1094,10 +1098,11 @@ let GEN = {}, BRIEFS = {};
 fetch('img/gen/prompts.json?t=' + Date.now()).then(r => r.ok ? r.json() : []).then(a => {(a || []).forEach(x => BRIEFS[x.slot] = x.prompt)}).catch(() => {});
 fetch('img/gen/manifest.json?t=' + Date.now()).then(r => r.ok ? r.json() : {}).then(m => {GEN = m || {}; if (Object.keys(GEN).length) render(true)}).catch(() => {});
 const genSrc = slot => GEN[slot] || '';
+let PRINTING = false;
 const PIC_I = {up:'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>', gm:'<svg viewBox="0 0 24 24"><path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z"/></svg>', se:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>', re:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>'};
 function pic(slot, list, n, cls = '', label = ''){
   const src = UP[slot] || (list || [])[n] || genSrc(slot);
-  return `<figure class="ph ${cls}${src ? '' : ' nf'}" data-slot="${esc(slot)}">${src ? `<img src="${esc(src)}" alt="${esc(label)}" onerror="this.parentNode.classList.add('nf');this.remove()">` : ''}<figcaption>${esc(label)}</figcaption>${S.editPhotos ? `<div class="phbs"><button class="phb" data-pick="${esc(slot)}" title="อัปโหลดรูป" aria-label="อัปโหลดรูป">${PIC_I.up}</button>${slot.startsWith('logo') ? '' : `${slot.includes('|hotel|') ? '' : `<button class="phb gm" data-gen="${esc(slot)}" data-label="${esc(label)}" title="สร้างด้วย Gemini" aria-label="สร้างด้วย Gemini">${PIC_I.gm}</button>`}<a class="phb" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(label + ' ' + (C && C.D ? (DEST_EN[C.D.id] || C.D.n) : ''))}" target="_blank" rel="noopener" title="ค้นหารูป Google" aria-label="ค้นหารูป Google">${PIC_I.se}</a>`}${UP[slot] ? `<button class="phb x" data-unpick="${esc(slot)}" title="ใช้รูปเดิม" aria-label="ใช้รูปเดิม">${PIC_I.re}</button>` : ''}</div>` : ''}</figure>`;
+  return `<figure class="ph ${cls}${src ? '' : ' nf'}" data-slot="${esc(slot)}">${src ? `<img src="${esc(src)}" alt="${esc(label)}" onerror="this.parentNode.classList.add('nf');this.remove()">` : ''}<figcaption>${esc(label)}</figcaption>${!PRINTING ? `<div class="phbs"><button class="phb" data-pick="${esc(slot)}" title="อัปโหลดรูป" aria-label="อัปโหลดรูป">${PIC_I.up}</button>${slot.startsWith('logo') ? '' : `${slot.includes('|hotel|') ? '' : `<button class="phb gm" data-gen="${esc(slot)}" data-label="${esc(label)}" title="สร้างด้วย Gemini" aria-label="สร้างด้วย Gemini">${PIC_I.gm}</button>`}<a class="phb" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(label + ' ' + (C && C.D ? (DEST_EN[C.D.id] || C.D.n) : ''))}" target="_blank" rel="noopener" title="ค้นหารูป Google" aria-label="ค้นหารูป Google">${PIC_I.se}</a>`}${UP[slot] ? `<button class="phb x" data-unpick="${esc(slot)}" title="ใช้รูปเดิม" aria-label="ใช้รูปเดิม">${PIC_I.re}</button>` : ''}</div>` : ''}</figure>`;
 }
 const actPics = (D, a) => (PHO(D.id).act || {})[a[0]] || [];
 const hotelPics = (D, h) => (PHO(D.id).hotel || {})[h[0]] || [];
@@ -1252,14 +1257,21 @@ const foot = () => `<div class="pg-f"><span>${esc(settings.company || S.name || 
 function v7(){
   pgNo = 0;
   const th = THEMES[S.theme] || THEMES.ocean;
-  return `<div class="card noprint"><div class="row"><button class="btn p" data-a="print">พิมพ์ / บันทึกเป็น PDF</button><button class="btn" data-a="genall">สร้างรูปที่ยังขาดด้วย Gemini</button><button class="btn ${S.editPhotos ? 'c' : ''}" data-a="editph">${S.editPhotos ? '✓ กำลังเปลี่ยนรูป (กดอีกครั้งเพื่อจบ)' : 'เปลี่ยนรูปภาพ'}</button><button class="btn" data-a="copytext">คัดลอกข้อความ (LINE)</button><button class="btn" data-a="copylink">คัดลอกลิงก์โปรแกรม</button><button class="btn c" data-a="save">บันทึกโปรแกรม</button></div>
-    <div class="row" style="margin-top:12px"><span class="hint">ธีมสี:</span>${Object.keys(THEMES).map(k => `<button class="chip ${S.theme === k ? 'on' : ''}" data-theme="${k}"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${THEMES[k][0]};margin-right:6px"></i>${THEME_N[k]}</button>`).join('')}</div>
+  const miss = missingSlots().length, I = (d, t) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}`;
+  return `<div class="card noprint tb7">
+    <div class="tb7-row"><div class="tb7-main"><button class="btn p" data-a="print">${I('<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>', 'พิมพ์ / บันทึก PDF')}</button><button class="btn" data-a="save">${I('<path d="M5 3h11l3 3v15H5zM8 3v5h7M8 14h8"/>', 'บันทึกโปรแกรม')}</button></div>
+    <div class="tb7-share"><button class="btn s" data-a="copytext">${I('<path d="M4 5h16v11H8l-4 4z"/>', 'ข้อความ LINE')}</button><button class="btn s" data-a="copylink">${I('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 'คัดลอกลิงก์')}</button></div></div>
+    <div class="tb7-photo"><div><b>รูปภาพ</b><span class="hint">ชี้เมาส์ที่รูปใดก็ได้ จะมีไอคอนให้เลือก: ⬆ อัปโหลด · ✦ Gemini สร้าง · 🔍 ค้นหา Google · ↺ ใช้รูปเดิม</span></div>
+    <button class="btn s gmb" data-a="genall" ${miss ? '' : 'disabled'}>${I('<path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z"/>', miss ? `เติมรูปที่ขาดด้วย Gemini (${miss} รูป · ~${fmt(Math.ceil(miss * 2.2))} บาท)` : 'รูปครบทุกช่องแล้ว')}</button></div>
+    <div class="tb7-theme"><span class="hint">ธีมสี</span>${Object.keys(THEMES).map(k => `<button class="sw ${S.theme === k ? 'on' : ''}" data-theme="${k}" title="${THEME_N[k]}" aria-label="ธีม ${THEME_N[k]}" style="--c:${THEMES[k][0]}"></button>`).join('')}</div>
+    <details class="more"><summary>ปรับข้อความหน้าปก</summary>
     <div class="g3" style="margin-top:8px"><div><label class="lbl" for="b_tier">ระดับแพ็กเกจ</label><select class="inp" id="b_tier" data-k="tierLabel">${['','L','XL','XXL','Premium','VIP'].map(x => `<option value="${x}" ${S.tierLabel === x ? 'selected' : ''}>${x || '— ไม่แสดง —'}</option>`).join('')}</select></div>
     <div><label class="lbl" for="b_script">คำบนปก (ตัวเขียน)</label>${dd('b_script', 'data-k="script"', S.script || '', [['', 'อัตโนมัติ (' + autoName(S, C).name.split(' ')[0] + ')'], ...SCRIPT_OPTS])}</div>
     <div><label class="lbl" for="b_cover">ชื่อใหญ่บนปก</label>${dd('b_cover', 'data-k="coverTitle"', S.coverTitle || '', [['', 'อัตโนมัติ'], ...coverOpts()])}</div></div>
     <label class="lbl" for="b_tag">คำโปรยใต้ชื่อ</label>${dd('b_tag', 'data-k="tagline"', S.tagline || '', [['', 'อัตโนมัติ'], ...tagOpts()])}
     <label class="lbl"><input type="checkbox" data-k="special" ${S.special !== false ? 'checked' : ''}> แสดงกล่อง SPECIAL (บริการพิเศษที่สนามบินที่เลือกไว้ในขั้นที่ 3) ในวันแรก</label>
-    <p class="hint">ใบนำเสนอนี้สำหรับลูกค้า ไม่แสดงต้นทุนและกำไร · รูปที่เปลี่ยนจะจำไว้ในเบราว์เซอร์นี้ และใช้กับทุกโปรแกรมของปลายทางเดียวกัน</p></div>
+    </details>
+    <p class="hint" style="margin:8px 0 0">ใบนำเสนอนี้สำหรับลูกค้า ไม่แสดงต้นทุนและกำไร · รูปที่เปลี่ยนจะจำไว้ในเบราว์เซอร์นี้</p></div>
     <div class="bro" style="--b1:${th[0]};--b2:${th[1]};--b3:${th[2]};--b4:${th[3]}">${brochureCover()}${brochureExp()}${brochureItin()}${brochureMap()}${C.di.types.map((t,i) => brochureDay(i)).join('')}${brochureHotels()}${brochureFood()}${brochurePrice()}</div>`;
 }
 const VIEWS = [v1, v2, v3, v4, v5, v6, v7];
@@ -1384,7 +1396,7 @@ document.addEventListener('click', e => {
   else if (d.rec){ const r = recPrograms().find(x => x.k === d.rec); if (r){ Object.assign(S, {styles:{...r.styles}, alloc:{...r.alloc}, tier:r.tier, hotelSel:[null,null], nightHotel:[], dayKey:'', flight:null, nameAuto:true}); S.ov.eco = S.ov.biz = S.ov.first = ''; S.ov.hotel = ['','','']; render(); toast('ใช้โปรแกรม: ' + r.t); } }
   else if (d.tpl){ ask('โหลดโปรแกรมต้นแบบนี้? (โปรแกรมที่ยังไม่บันทึกจะถูกแทนที่)', () => applyTemplate(d.tpl), 'โหลดโปรแกรม'); }
   else if (d.theme){ S.theme = d.theme; render(true); }
-  else if (d.a === 'editph'){ S.editPhotos = !S.editPhotos; render(true); }
+  
   else if (d.pick){ pickPhoto(d.pick); }
   else if (d.unpick){ delete UP[d.unpick]; IDB.put(d.unpick, null); render(true); }
     else if (d.a === 'aicopy'){ const ta = $('#ai_prompt'); S.ai = S.ai || {}; if (ta) S.ai.prompt = ta.value; if (!(S.ai.prompt || '').trim()){toast('กรุณาพิมพ์ความต้องการของทริปก่อน'); return} copy(aiPrompt(), 'คัดลอกคำขอแล้ว วางในแชท Claude แล้วนำคำตอบกลับมากด "วางคำตอบจาก Claude"'); window.open('https://claude.ai/new', '_blank'); }
