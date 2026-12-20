@@ -473,6 +473,7 @@ function render(keepScroll){
   if (keepScroll) scrollTo(0, y); else scrollTo({top:0});
   decorate();
   setTimeout(initMaps, 30);
+  setTimeout(loadRefs, 60);
   $('#steps .on')?.scrollIntoView({block:'nearest', inline:'center'});
 }
 /* ปุ่มย่อ/ขยาย ทุกกล่อง ทุกแผ่น */
@@ -661,7 +662,7 @@ function aiBuild(){
 function aiCard(){
   const a = S.ai || {}, j = a.json, sl = a.sel || {};
   const items = j ? [...(j.attractions || []).map(x => ({...x, k:'a'})), ...(j.shopping || []).map(x => ({...x, k:'s'}))] : [];
-  const itemRow = x => `<label class="aii ${sl.items && sl.items[x.name] ? 'on' : ''}"><input type="checkbox" data-aiitem="${esc(x.name)}" ${sl.items && sl.items[x.name] ? 'checked' : ''}><span><b>${esc(x.name)}</b>${x.highlight ? ' <span class="pill ok">ไฮไลต์</span>' : ''}<br><small>${esc((j.cities[x.city] || {}).name || '')} · ${STYLE_C[x.style] ? STYLE_C[x.style].n : 'ช้อปปิ้ง'} · ${+x.priceTHB ? fmt(x.priceTHB) + ' บ.' : 'ฟรี'} · ~${x.hours || 2} ชม.</small>${x.desc ? `<br><small>${esc(x.desc)}</small>` : ''}</span></label>`;
+  const itemRow = x => `<label class="aii ${sl.items && sl.items[x.name] ? 'on' : ''}"><input type="checkbox" data-aiitem="${esc(x.name)}" ${sl.items && sl.items[x.name] ? 'checked' : ''}>${refBox('ai|' + x.name, x.name, ((x.name.match(/\(([^)]+)\)/) || [])[1] || x.name) + ' ' + ((j.cities[x.city] || {}).nameEn || ''), x.k === 's' ? 'shopping' : 'camera')}<span><b>${esc(x.name)}</b>${x.highlight ? ' <span class="pill ok">ไฮไลต์</span>' : ''}<br><small>${esc((j.cities[x.city] || {}).name || '')} · ${STYLE_C[x.style] ? STYLE_C[x.style].n : 'ช้อปปิ้ง'} · ${+x.priceTHB ? fmt(x.priceTHB) + ' บ.' : 'ฟรี'} · ~${x.hours || 2} ชม.</small>${x.desc ? `<br><small>${esc(x.desc)}</small>` : ''}</span></label>`;
   return `${claudeTrips()}<div class="card aic"><div class="head"><div class="n">C</div><div><h2>ให้ Claude คิดโปรแกรม</h2><p>Claude เป็นผู้คิดและวิเคราะห์โปรแกรม: ช่วงเวลา เมือง สถานที่ท่องเที่ยว แหล่งช้อปปิ้ง โรงแรม ร้านอาหาร · Gemini ทำหน้าที่สร้างและหารูปเท่านั้น</p></div></div>
   ${aiBuilder()}<label class="hint" for="ai_prompt" style="display:block;margin-top:8px">คำขอที่จะส่งให้ Claude (ระบบเขียนให้จากดรอปดาวน์ เพิ่มเติมเองได้)</label>
   <textarea class="inp" id="ai_prompt" rows="3" placeholder="เช่น ทริปญี่ปุ่นฮอกไกโด 7 วัน ช่วงหิมะ เน้นออนเซ็น ช้อปปิ้ง และอาหารทะเล สำหรับผู้บริหาร 30 ท่าน">${esc(a.prompt || '')}</textarea>
@@ -880,10 +881,49 @@ const AIR_INFO = {TG:['🇹🇭','ไทย','สายการบินแห�
  HY:['🇺🇿','อุซเบกิสถาน','สายการบินแห่งชาติอุซเบกิสถาน'], KC:['🇰🇿','คาซัคสถาน','สายการบินแห่งชาติคาซัคสถาน'], SV:['🇸🇦','ซาอุดีอาระเบีย','สายการบินแห่งชาติซาอุฯ'], WY:['🇴🇲','โอมาน','สายการบินแห่งชาติโอมาน'], RJ:['🇯🇴','จอร์แดน','สายการบินแห่งชาติจอร์แดน'], MS:['🇪🇬','อียิปต์','สายการบินแห่งชาติอียิปต์'], KQ:['🇰🇪','เคนยา','สายการบินแห่งชาติเคนยา'], NZ:['🇳🇿','นิวซีแลนด์','สายการบินแห่งชาตินิวซีแลนด์']};
 const airLogo = (code, h = 28) => `<span class="alogo" style="height:${h}px"><img src="https://images.kiwi.com/airlines/64/${esc(code)}.png" alt="${esc(code)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${esc(code)}'}))"></span>`;
 const airCountry = code => {const x = AIR_INFO[code]; return x ? `${x[0]} สายการบินของ${x[1]} · ${x[2]}` : 'ตรวจสอบข้อมูลสายการบิน'};
+/* รูปตัวอย่างประกอบการเลือก (คลังรูปในระบบ → Wikipedia → Gemini/Google ตามสั่ง) */
+const REF_KEY = 'tps.refimg.v2'; let REFC = store.get(REF_KEY, {});
+const GENERIC_RX = /ย่านใจกลาง|ไฮไลต์ที่|ร้านอาหารท้องถิ่นยอดนิยม|ร้านอาหารในตลาด|คาเฟ่\/บรันช์|ร้านอาหารจีน\/ไทย|พื้นเมืองระดับกลาง|ร้านอาหารวิวสวย|Fine dining \/|แลนด์มาร์กสำคัญ|กำหนดเอง/;
+function refBox(slot, name, q, icon, big){
+  const generic = GENERIC_RX.test(name) || STYLES.some(x => name.startsWith(x.n));
+  return `<button type="button" class="ref noprint ${big ? 'big' : ''}" data-rs="${esc(slot)}" data-rn="${esc(name)}" data-rq="${generic ? '' : esc(q)}" title="ดูรูปตัวอย่าง: ${esc(name)}"><img alt="" src="img/icons/${icon}.png" class="ph0"></button>`;
+}
+function localRef(slot, name){
+  if (UP[slot]) return {src:UP[slot], t:'รูปที่คุณเลือกไว้'};
+  const D = C.D, ph = PHO(D.id), m = slot.match(/\|(act|hotel|rest)\|/), k = m && m[1];
+  const l = k === 'act' ? (ph.act || {})[name] : k === 'hotel' ? (ph.hotel || {})[name] : k === 'rest' ? (ph.rest || {})[name] : null;
+  if (l && l.length) return {src:l[0], t:'คลังรูปในระบบ'};
+  if (GEN[slot]) return {src:GEN[slot], t:'รูปจาก Gemini'};
+  return null;
+}
+async function wikiRef(q){
+  if (q in REFC) return REFC[q];
+  const lang = /[A-Za-z]/.test(q) ? 'en' : 'th';
+  let out = null;
+  try{const r = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(q)}&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=640`); const j = await r.json(), pg = Object.values((j.query || {}).pages || {})[0];
+    if (pg && pg.thumbnail) out = {src:pg.thumbnail.source, t:'Wikipedia: ' + pg.title, u:pg.fullurl}}catch(e){return null}
+  REFC[q] = out; const ks = Object.keys(REFC); if (ks.length > 600) delete REFC[ks[0]]; store.set(REF_KEY, REFC); return out;
+}
+let REF_Q = [], REF_RUN = 0;
+function loadRefs(){
+  document.querySelectorAll('.ref:not(.ld)').forEach(el => {el.classList.add('ld'); const loc = localRef(el.dataset.rs, el.dataset.rn); if (loc){setRef(el, loc); return} if (el.dataset.rq) REF_Q.push(el)});
+  const pump = () => {while (REF_RUN < 4 && REF_Q.length){const el = REF_Q.shift(); REF_RUN++; wikiRef(el.dataset.rq).then(x => {if (x) setRef(el, x)}).finally(() => {REF_RUN--; pump()})}};
+  pump();
+}
+function setRef(el, x){const im = el.querySelector('img'); im.src = x.src; im.className = ''; el.dataset.src = x.src; el.dataset.rt = x.t || ''; el.dataset.ru = x.u || ''}
+function refModal(el){
+  const src = el.dataset.src, name = el.dataset.rn, slot = el.dataset.rs, q = el.dataset.rq || name, cn = C && C.D ? (DEST_EN[C.D.id] || C.D.destEn || '') : '';
+  modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(name)}</h2><button class="btn s" data-a="close">ปิด</button></div>
+  ${src ? `<img class="refbig" src="${esc(src)}" alt=""><p class="hint">ที่มา: ${esc(el.dataset.rt || '')}${el.dataset.ru ? ` · <a href="${esc(el.dataset.ru)}" target="_blank" rel="noopener">เปิดหน้าต้นทาง</a>` : ''} · รูปตัวอย่างประกอบการตัดสินใจ สถานที่จริงอาจต่างจากภาพ</p>` : '<p class="note">ยังไม่มีรูปตัวอย่างของรายการนี้ ลองค้นหาจาก Google หรือให้ Gemini วาดตัวอย่าง</p>'}
+  <div class="row" style="margin-top:10px"><a class="btn" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent((q + ' ' + cn).trim())}" target="_blank" rel="noopener">🔍 ดูรูปจาก Google</a>${slot.startsWith('air|') || slot.includes('|hotel|') ? '' : `<button class="btn p" id="rf_gen">✦ ให้ Gemini วาดตัวอย่าง</button>`}<button class="btn" id="rf_up">⬆ อัปโหลดรูปเอง</button></div>`);
+  $('#rf_up').onclick = () => {closeModal(); pickPhoto(slot)};
+  const g = $('#rf_gen'); if (g) g.onclick = async () => {g.disabled = true; g.textContent = 'Gemini กำลังวาด…'; try{if (await genPhoto(slot, name)){closeModal(); render(true); toast('ได้รูปตัวอย่างแล้ว')} else {g.disabled = false; g.textContent = '✦ ให้ Gemini วาดตัวอย่าง'}}catch(e){genError(e)}};
+}
+document.addEventListener('click', e => {const r = e.target.closest('.ref'); if (r){e.preventDefault(); e.stopPropagation(); refModal(r)}}, true);
 function flightCard(o, i, sel){
   const c = C.cost, eco = o.eco;
   return `<div class="opt ${sel ? 'on' : ''}">${i != null ? `<span class="rank">แนะนำ ${i + 1}</span>` : ''}
-  <div class="ahead">${airLogo(o.code, 34)}<div><h3>${esc(o.A.n)} <small class="hint">${o.code}</small></h3><div class="acty">${airCountry(o.code)}</div></div></div>
+  ${refBox('air|' + o.code, o.A.n, ((o.A.n.match(/\(([^)]+)\)/) || [])[1] || o.A.n) + ' aircraft', 'plane', 1)}<div class="ahead">${airLogo(o.code, 34)}<div><h3>${esc(o.A.n)} <small class="hint">${o.code}</small></h3><div class="acty">${airCountry(o.code)}</div></div></div>
   <div class="meta">${o.direct ? 'บินตรง' : 'ต่อเครื่องที่ ' + o.via} · ประมาณ ${Math.round(o.dur * 10) / 10} ชม.</div>
   <div class="meta">ขาไป ${o.depOut} → ถึง ${o.arrOut.t}${o.arrOut.d > 0 ? ' (+1)' : ''} · ขากลับ ${o.depBack} → ถึงไทย ${o.arrBack.t}${o.arrBack.d > 0 ? ' (+1)' : ''}</div>
   <div class="price">${fmt(eco)} <small class="hint">บาท/ท่าน ชั้นประหยัด</small></div>
@@ -910,7 +950,7 @@ function extrasCard(){
 
 /* ---------- ขั้นที่ 4 ---------- */
 function hotelCard(h, i, sel, c, nights){
-  return `<div class="opt ${sel ? 'on' : ''}">${i != null ? `<span class="rank">แนะนำ ${i + 1}</span>` : ''}<h3>${esc(h[0])}</h3>
+  return `<div class="opt ${sel ? 'on' : ''}">${i != null ? `<span class="rank">แนะนำ ${i + 1}</span>` : ''}${refBox(C.D.id + '|hotel|' + h[0] + '|0', h[0], h[0] + ' hotel', 'hotel', 1)}<h3>${esc(h[0])}</h3>
   <div class="meta">${stars(h[2])} · ${esc(h[3])} · คะแนนรีวิว ~${h[5]}/10</div>
   <div class="price">${fmt(h[4])} <small class="hint">บาท/ห้อง/คืน</small></div>
   <div class="meta">${nights} คืน = ${fmt(h[4] * nights / 2)} บาท/ท่าน (พักคู่)</div>
@@ -955,14 +995,14 @@ function sched(i){
     now += r.min;
   };
   const actHtml = s => {const r = rankActs(C, i, s), v = p[s] ?? -1, a = D.act[v];
-    return `<b>${SLOT_N[s]}:</b> ${a ? esc(a[0]) : v === -2 ? 'กิจกรรมต่อเนื่องจากช่วงเช้า' : 'อิสระ / พักผ่อนตามอัธยาศัย'}${a && a[3] ? `<span class="c">${fmt(a[3])} บ./ท่าน</span>` : ''}${a ? `<br><span class="hint">${a[5] ? esc(a[5]) + ' · ' : ''}ใช้เวลา ~${dur(a[4] * 60)}</span>` : ''}
+    return `${a ? refBox(D.id + '|act|' + a[0] + '|0', a[0], (actEn(a) || a[0]) + (a[1] >= 0 ? ' ' + cityEn(D, a[1]) : ''), STYLE_ICO[a[2]] || 'camera') : ''}<b>${SLOT_N[s]}:</b> ${a ? esc(a[0]) : v === -2 ? 'กิจกรรมต่อเนื่องจากช่วงเช้า' : 'อิสระ / พักผ่อนตามอัธยาศัย'}${a && a[3] ? `<span class="c">${fmt(a[3])} บ./ท่าน</span>` : ''}${a ? `<br><span class="hint">${a[5] ? esc(a[5]) + ' · ' : ''}ใช้เวลา ~${dur(a[4] * 60)}</span>` : ''}
     <select class="inp noprint" data-slot="${i}.${s}" aria-label="เลือก${SLOT_N[s]} วันที่ ${i+1}"><option value="-1" ${v === -1 ? 'selected' : ''}>อิสระ / พักผ่อน</option>${s === 'pm' ? `<option value="-2" ${v === -2 ? 'selected' : ''}>ต่อเนื่องจากช่วงเช้า (กิจกรรมเต็มวัน)</option>` : ''}${optList(r.rec, r.rest, v, x => `<option value="${x.idx}" ${x.idx === v ? 'selected' : ''}>${esc(x.a[0])} · ${STYLE_C[x.a[2]].n.split(' ')[0]} · ${x.a[3] ? fmt(x.a[3]) + ' บ.' : 'ฟรี'} · ห่างที่พัก ${Math.round(x.km)} กม.${r.used.has(x.idx) ? ' (ใช้แล้ว)' : ''}</option>`)}</select>`};
   const restHtml = s => {const r = rankRest(C, i, s), v = p[s] ?? -1, x0 = D.rest[v], bud = C.mealB[s];
     const diff = x0 ? x0[4] - bud : 0, tag = !x0 ? '' : Math.abs(diff) <= bud * .15 ? '<span class="pill ok">พอดีงบ</span>' : diff > 0 ? `<span class="pill warn">เกินงบ +${fmt(diff)}</span>` : `<span class="pill">ต่ำกว่างบ −${fmt(-diff)}</span>`;
-    return `<b>${SLOT_N[s]}:</b> ${x0 ? esc(x0[0]) + ` <span class="hint">(${esc(x0[3])})</span>` : 'ไม่ระบุ'}${x0 ? `<span class="c">${fmt(x0[4])} บ./ท่าน</span>` : ''}<br><span class="hint noprint">งบมื้อนี้ ~${fmt(bud)} บ./ท่าน</span> ${tag}
+    return `${x0 ? refBox(D.id + '|rest|' + x0[0], x0[0], x0[0] + ' restaurant ' + (x0[1] >= 0 ? cityEn(D, x0[1]) : ''), 'plate') : ''}<b>${SLOT_N[s]}:</b> ${x0 ? esc(x0[0]) + ` <span class="hint">(${esc(x0[3])})</span>` : 'ไม่ระบุ'}${x0 ? `<span class="c">${fmt(x0[4])} บ./ท่าน</span>` : ''}<br><span class="hint noprint">งบมื้อนี้ ~${fmt(bud)} บ./ท่าน</span> ${tag}
     <select class="inp noprint" data-slot="${i}.${s}" aria-label="เลือกร้าน${SLOT_N[s]} วันที่ ${i+1}">${optList(r.rec, r.rest, v, x => `<option value="${x.idx}" ${x.idx === v ? 'selected' : ''}>${esc(x.r[0])} · ${esc(x.r[3])} · ${fmt(x.r[4])} บ.${x.km >= 1 ? ' · ' + Math.round(x.km) + ' กม.' : ''}</option>`)}</select>`};
   const hotelHtml = () => {const c = di.nightCity[k], H = C.HR[c];
-    return `พักค้างคืนที่ <b>${esc(hotel[0])}</b> <span class="hint">(${stars(hotel[2])} หรือเทียบเท่า · ${fmt(C.nightPrice[k])} บ./ห้อง/คืน)</span>
+    return `${refBox(D.id + '|hotel|' + hotel[0] + '|0', hotel[0], hotel[0] + ' hotel', 'hotel')}พักค้างคืนที่ <b>${esc(hotel[0])}</b> <span class="hint">(${stars(hotel[2])} หรือเทียบเท่า · ${fmt(C.nightPrice[k])} บ./ห้อง/คืน)</span>
     <select class="inp noprint" data-night="${k}" aria-label="เลือกโรงแรมคืนที่ ${k+1}">${optList(H.rec.map(h => ({h})), H.rest.map(h => ({h})), hotel[0], x => `<option value="${esc(x.h[0])}" ${x.h[0] === hotel[0] ? 'selected' : ''}>${esc(x.h[0])} · ${stars(x.h[2])} · ${fmt(x.h[4])} บ./ห้อง/คืน</option>`)}</select>`};
   const doAct = s => {const v = p[s] ?? -1, a = D.act[v]; if (v === -2) return; if (s === 'ev') now = Math.max(now, 17 * 60); if (a) go(where(D, 'act', a, city), a[0]); R(now, actHtml(s), '', {k:'act', a, s}); if (a) now += a[4] * 60};
   const doMeal = s => {const r = D.rest[p[s]]; now = Math.max(now, s === 'lunch' ? 690 : 1110); if (r && r[1] !== -1) go(where(D, 'r', r, city), r[0]); R(now, restHtml(s), '', {k:'meal', r, s}); now += s === 'lunch' ? 75 : 90};
@@ -1290,7 +1330,7 @@ function flightBox(i, items){
   if (!rows.length) return '';
   return `<div class="fbox">${rows.map(r => `<div class="fb"><div class="fr"><b>${esc(r[0])}</b><span class="pl">✈</span><b>${esc(r[1])}</b></div><table><tr><th>เที่ยวบิน</th><th>ออก</th><th>ถึง</th></tr><tr><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr></table></div>`).join('')}<div class="fa">${airLogo(fl.code, 26)}<span>${esc(fl.A.n)}<small>${(AIR_INFO[fl.code] || [''])[0]} ${(AIR_INFO[fl.code] || ['', ''])[1] ? 'สายการบินของ' + AIR_INFO[fl.code][1] : ''}</small></span></div></div>`;
 }
-const strip = h => String(h).replace(/<select[\s\S]*?<\/select>/g, '').replace(/<span class="c">[\s\S]*?<\/span>/g, '').replace(/<span class="hint noprint">[\s\S]*?<\/span>\s*(<span class="pill[^>]*>[\s\S]*?<\/span>)?/g, '').replace(/<br><span class="hint">[^<]*ใช้เวลา[^<]*<\/span>/g, '');
+const strip = h => String(h).replace(/<button type="button" class="ref[\s\S]*?<\/button>/g, '').replace(/<select[\s\S]*?<\/select>/g, '').replace(/<span class="c">[\s\S]*?<\/span>/g, '').replace(/<span class="hint noprint">[\s\S]*?<\/span>\s*(<span class="pill[^>]*>[\s\S]*?<\/span>)?/g, '').replace(/<br><span class="hint">[^<]*ใช้เวลา[^<]*<\/span>/g, '');
 function brochureDay(i){
   const {D, di} = C, o = sched(i), t = di.types[i], k = C.nightOf[i], acts = [];
   let leg = null; const body = [];
