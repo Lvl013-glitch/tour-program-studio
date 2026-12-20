@@ -694,8 +694,21 @@ function slotBrief(slot, label){
   if ((m = slot.match(/\|(rest|food)\|(.+)$/))){const r = D.rest.find(x => x[0] === m[2]); return `Signature dish ${r ? 'of ' + r[3] + ' cuisine at ' + r[0] : 'of local ' + cn + ' cuisine'}, beautifully plated, restaurant table setting, food photography.`}
   return `${label}, ${cn}, ${season}, professional travel photograph.`;
 }
+function needKey(){
+  modal(`<h2>ยังไม่ได้ใส่ Gemini API Key ในเครื่องนี้</h2>
+  <p>คีย์ถูกเก็บแยกในแต่ละเครื่องและแต่ละเบราว์เซอร์ เพื่อความปลอดภัย ถ้าเคยใส่ในคอมพิวเตอร์ ต้องใส่ใน iPad/มือถือนี้อีกครั้ง (และถ้าเปิดแอปจากไอคอนหน้าจอโฮม ต้องใส่ในแอปนั้นแยกจาก Safari)</p>
+  <ol><li>เปิด <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a> แล้วกดคัดลอกคีย์</li><li>วางในช่องด้านล่าง แล้วกด "บันทึกคีย์"</li></ol>
+  <input class="inp" type="password" autocomplete="off" id="nk_key" placeholder="วางคีย์ที่นี่">
+  <div class="row" style="margin-top:12px"><button class="btn p" id="nk_ok">บันทึกคีย์</button><button class="btn" data-a="close">ยกเลิก</button></div>`);
+  $('#nk_ok').onclick = () => {const v = $('#nk_key').value.trim(); if (!v){toast('ยังไม่ได้วางคีย์'); return} settings.geminiKey = v; MODELS = null; store.set(LS.set, settings); closeModal(); toast('บันทึกคีย์ในเครื่องนี้แล้ว กดสร้างรูปอีกครั้งได้เลย')};
+}
+function genError(e){
+  const m = String(e && e.message || e), hint = /quota|exceed|billing|credit|429|RESOURCE_EXHAUSTED/i.test(m) ? 'เครดิตหรือโควตาไม่พอ: เติมเงินที่ AI Studio → Billing → Buy credits' : /API key|permission|403|401|invalid/i.test(m) ? 'คีย์ไม่ถูกต้องหรือยังไม่ได้เปิดการชำระเงิน: ตรวจคีย์ในปุ่ม "ตั้งค่า"' : /fetch|network|Failed/i.test(m) ? 'เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง' : 'ลองกดใหม่อีกครั้ง หรือเปลี่ยนรุ่นสร้างรูปในปุ่ม "ตั้งค่า"';
+  modal(`<h2>Gemini สร้างรูปไม่สำเร็จ</h2><p class="note bad">${esc(m.slice(0, 300))}</p><p><b>วิธีแก้:</b> ${hint}</p><div class="row"><button class="btn p" data-a="close">ตกลง</button><button class="btn" id="ge_set">เปิดตั้งค่า</button></div>`);
+  $('#ge_set').onclick = () => {closeModal(); settingsModal()};
+}
 async function genPhoto(slot, label){
-  if (!settings.geminiKey){toast('ใส่ Gemini API Key ในหน้าตั้งค่าก่อน'); return false}
+  if (!settings.geminiKey){needKey(); return false}
   const D = C.D, place = `${label}${D.citiesEn ? '' : ''}, ${DEST_EN[D.id] || D.n}`;
   const kind = slot.includes('|hotel|') ? 'luxury hotel exterior and lobby' : slot.includes('|food|') || slot.includes('|rest|') ? 'gourmet restaurant dish, food photography' : slot.includes('|cover|') ? 'breathtaking wide panorama, travel magazine cover' : 'famous travel destination photograph';
   const brief = (BRIEFS[slot] || BRIEFS[slot.replace(/\|\d+$/, '|0')] || slotBrief(slot, label));
@@ -713,11 +726,11 @@ function missingSlots(){
   return need;
 }
 async function genAll(){
-  if (AI_BUSY) return; if (!settings.geminiKey){toast('ใส่ Gemini API Key ในหน้าตั้งค่าก่อน'); return}
+  if (AI_BUSY) return; if (!settings.geminiKey){needKey(); return}
   const need = missingSlots();
   if (!need.length){toast('ทุกช่องมีรูปแล้ว'); return}
   AI_BUSY = true; let ok = 0;
-  for (let n = 0; n < need.length; n++){toast(`Gemini กำลังสร้างรูป ${n + 1}/${need.length}: ${need[n][1]}`); try{if (await genPhoto(need[n][0], need[n][1])) ok++}catch(e){toast('สร้างรูปไม่สำเร็จ: ' + e.message); break}}
+  for (let n = 0; n < need.length; n++){toast(`Gemini กำลังสร้างรูป ${n + 1}/${need.length}: ${need[n][1]}`); try{if (await genPhoto(need[n][0], need[n][1])) ok++; else break}catch(e){genError(e); break}}
   AI_BUSY = false; render(true); toast(`สร้างรูปเสร็จ ${ok}/${need.length} รูป`);
 }
 
@@ -1477,7 +1490,7 @@ document.addEventListener('click', e => {
   else if (d.aiper != null){ S.ai.sel.period = +d.aiper; render(true); }
   else if (d.ainight != null){ const i = +d.ainight; S.ai.sel.nights[i] = Math.max(1, Math.min(10, S.ai.sel.nights[i] + +d.v)); render(true); }
   else if (d.a === 'genall') genAll();
-  else if (d.gen){ b.closest('.ph')?.classList.add('busy'); (async () => {toast('Gemini กำลังสร้างรูป: ' + d.label); try{await genPhoto(d.gen, d.label); render(true); toast('สร้างรูปแล้ว')}catch(e){b.closest('.ph')?.classList.remove('busy'); toast('สร้างรูปไม่สำเร็จ: ' + e.message)}})(); }
+  else if (d.gen){ b.closest('.ph')?.classList.add('busy'); (async () => {toast('Gemini กำลังสร้างรูป: ' + d.label); try{if (await genPhoto(d.gen, d.label)){render(true); toast('สร้างรูปแล้ว')} else b.closest('.ph')?.classList.remove('busy')}catch(e){b.closest('.ph')?.classList.remove('busy'); genError(e)}})(); }
   else if (d.a === 'rename'){ S.nameSeed = (S.nameSeed || 0) + 1; S.nameAuto = true; render(true); }
   else if (d.open){ const p = progs().find(x => x.id === d.open); if (p){ S = fix(JSON.parse(JSON.stringify(p))); delete S.summary; closeModal(); render(); toast('เปิดโปรแกรม ' + p.name); } }
   else if (d.dup){ const p = progs().find(x => x.id === d.dup); if (p){ S = fix(JSON.parse(JSON.stringify(p))); delete S.summary; S.id = null; S.ver = 0; S.name = p.name + ' (Copy)'; S.nameTh = (p.nameTh || '') + ' (สำเนา)'; closeModal(); render(); toast('สร้างสำเนาแล้ว อย่าลืมกดบันทึก'); } }
