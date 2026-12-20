@@ -1,0 +1,1340 @@
+[
+ {
+  "slot": "spain|cover|0",
+  "file": "img/gen/spain/cover-qcjl6g.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to Spain. Golden-hour panorama over Barcelona with the spires of the Sagrada Familia rising above terracotta rooftops, the Mediterranean glowing in the distance."
+ },
+ {
+  "slot": "south-india|cover|0",
+  "file": "img/gen/south-india/cover-84qnvq.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to South India (Karnataka). The illuminated Mysore Palace at dusk with thousands of warm lights reflected in the forecourt, deep blue sky, South India."
+ },
+ {
+  "slot": "tokyo|cover|0",
+  "file": "img/gen/tokyo/cover-1uh0239.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to Tokyo, Japan. Tokyo skyline at blue hour with Tokyo Tower lit in orange and Mount Fuji silhouetted on the horizon, city lights below."
+ },
+ {
+  "slot": "osaka|cover|0",
+  "file": "img/gen/osaka/cover-82m9fm.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to Osaka and Kyoto, Japan. Kyoto in spring: a quiet stone lane in Higashiyama leading to the Yasaka Pagoda, cherry blossoms framing the view, soft morning light."
+ },
+ {
+  "slot": "seoul|cover|0",
+  "file": "img/gen/seoul/cover-xs240z.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to Seoul, South Korea. Gyeongbokgung Palace in autumn with red and gold maple trees, the Bugaksan mountain behind and modern Seoul beyond."
+ },
+ {
+  "slot": "uk|cover|0",
+  "file": "img/gen/uk/cover-b7805h.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to England, United Kingdom. London at golden hour seen from the South Bank: Big Ben and the Houses of Parliament with the River Thames and Westminster Bridge."
+ },
+ {
+  "slot": "italy|cover|0",
+  "file": "img/gen/italy/cover-sz0vki.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to Italy. Rome at sunset from a high terrace: St Peter's Basilica dome over warm ochre rooftops, umbrella pines in the foreground."
+ },
+ {
+  "slot": "swiss|cover|0",
+  "file": "img/gen/swiss/cover-1brrqvo.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to Switzerland. Lake Lucerne on a clear summer morning, the wooden Chapel Bridge with flower boxes, snow-capped Alps rising behind the old town."
+ },
+ {
+  "slot": "paris|cover|0",
+  "file": "img/gen/paris/cover-1sis8fu.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to Paris, France. Paris at golden hour: the Eiffel Tower over the Seine with a bridge and classic Haussmann buildings, elegant and romantic."
+ },
+ {
+  "slot": "dubai|cover|0",
+  "file": "img/gen/dubai/cover-16gfhfs.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to Dubai and Abu Dhabi, UAE. Dubai skyline at twilight with the Burj Khalifa glowing above Downtown, the fountain lake reflecting the lights."
+ },
+ {
+  "slot": "taipei|cover|0",
+  "file": "img/gen/taipei/cover-1h2w3s7.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to Taipei, Taiwan. Taipei 101 at blue hour seen from Elephant Mountain, the city lights spreading below, light mist on the hills."
+ },
+ {
+  "slot": "bali|cover|0",
+  "file": "img/gen/bali/cover-1iwvrxn.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to Bali, Indonesia. Tegallalang rice terraces in Bali at sunrise, layered green steps with palm trees and soft mist, peaceful and lush."
+ },
+ {
+  "slot": "claude-hokkaido-snow|cover|0",
+  "file": "img/gen/claude-hokkaido-snow/cover-mdpxau.jpg",
+  "priority": 1,
+  "prompt": "Magazine cover photograph for a premium group tour to ญี่ปุ่น. Snowy Otaru canal at blue hour with glowing gas lamps and old stone warehouses, soft snowfall, Hokkaido Japan."
+ },
+ {
+  "slot": "claude-hokkaido-snow|act|ศาลเจ้าฮอกไกโด (Hokkaido Shrine)|0",
+  "file": "img/gen/claude-hokkaido-snow/hokkaido-shrine-hucxb4.jpg",
+  "priority": 2,
+  "prompt": "Photograph of \"Hokkaido Shrine\" in SAPPORO, ญี่ปุ่น. Show the landmark shown in full with its architecture and setting, classic postcard angle. Context: ศาลเจ้าศักดิ์สิทธิ์กลางป่าหิมะ"
+ },
+ {
+  "slot": "claude-hokkaido-snow|act|เทศกาลหิมะซัปโปโร (Sapporo Snow Festival)|0",
+  "file": "img/gen/claude-hokkaido-snow/sapporo-snow-festival-qfnpif.jpg",
+  "priority": 2,
+  "prompt": "Photograph of \"Sapporo Snow Festival\" in SAPPORO, ญี่ปุ่น. Show a modern, trendy, photogenic spot with contemporary design, cool lighting. Context: ประติมากรรมหิมะยักษ์"
+ },
+ {
+  "slot": "claude-hokkaido-snow|act|หุบเขานรก จิโกกุดานิ (Jigokudani)|0",
+  "file": "img/gen/claude-hokkaido-snow/jigokudani-1sk146e.jpg",
+  "priority": 2,
+  "prompt": "Photograph of \"Jigokudani\" in NOBORIBETSU, ญี่ปุ่น. Show a sweeping natural landscape, clear air, strong sense of place. Context: หุบเขาไอน้ำพุร้อน"
+ },
+ {
+  "slot": "claude-hokkaido-snow|act|คลองโอตารุ (Otaru Canal)|0",
+  "file": "img/gen/claude-hokkaido-snow/otaru-canal-1rtycxu.jpg",
+  "priority": 2,
+  "prompt": "Photograph of \"Otaru Canal\" in OTARU, ญี่ปุ่น. Show the landmark shown in full with its architecture and setting, classic postcard angle. Context: คลองโรแมนติกยามค่ำ"
+ },
+ {
+  "slot": "finland|act|ล่าแสงเหนือ Aurora Hunting (ช่วงค่ำ)|0",
+  "file": "img/gen/finland/aurora-hunting-1sr50wu.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ล่าแสงเหนือ Aurora Hunting (ช่วงค่ำ)\" in Rovaniemi, Finnish Lapland. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "finland|act|ตกปลาน้ำแข็ง (Ice Fishing)|0",
+  "file": "img/gen/finland/ice-fishing-ti7wbs.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Ice Fishing\" in Rovaniemi, Finnish Lapland. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "finland|act|Arctic SnowHotel ชมโรงแรมหิมะ|0",
+  "file": "img/gen/finland/arctic-snowhotel-q8j1tr.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Arctic SnowHotel ชมโรงแรมหิมะ\" in Rovaniemi, Finnish Lapland. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "finland|act|ซาวน่าฟินแลนด์ + ลงน้ำแข็ง|0",
+  "file": "img/gen/finland/finnish-lakeside-sauna-and-ice-hole-swimming-in--r669z1.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Finnish lakeside sauna and ice-hole swimming in snow\" in Rovaniemi, Finnish Lapland. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "finland|act|Löyly ซาวน่าดีไซน์ริมทะเล|0",
+  "file": "img/gen/finland/loyly-vzrwog.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Löyly ซาวน่าดีไซน์ริมทะเล\" in Helsinki, Finnish Lapland. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "finland|act|ห้องสมุด Oodi + Amos Rex|0",
+  "file": "img/gen/finland/oodi-amos-rex-1e2k8c4.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ห้องสมุด Oodi + Amos Rex\" in Helsinki, Finnish Lapland. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "finland|act|เมืองเก่า Porvoo|0",
+  "file": "img/gen/finland/porvoo-1qs78b0.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"เมืองเก่า Porvoo\" in Helsinki, Finnish Lapland. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "finland|act|ชมฮอกกี้น้ำแข็ง Liiga (HIFK)|0",
+  "file": "img/gen/finland/hifk-1i8ut3z.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"HIFK\" in Helsinki, Finnish Lapland. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "spain|act|ทัวร์สนาม Santiago Bernabéu (Real Madrid)|0",
+  "file": "img/gen/spain/real-madrid-ihgjw5.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Real Madrid\" in Madrid, Spain. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "spain|act|ชมเกม La Liga (ตั๋วโซนกลาง)|0",
+  "file": "img/gen/spain/la-liga-1ilujhe.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ชมเกม La Liga (ตั๋วโซนกลาง)\" in Spain. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "spain|act|ทัวร์ Spotify Camp Nou (FC Barcelona)|0",
+  "file": "img/gen/spain/fc-barcelona-34zzt7.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"FC Barcelona\" in Barcelona, Spain. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "spain|act|พระราชวังหลวงมาดริด|0",
+  "file": "img/gen/spain/royal-palace-of-madrid-9v28bi.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Royal Palace of Madrid\" in Madrid, Spain. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "spain|act|พิพิธภัณฑ์ปราโด|0",
+  "file": "img/gen/spain/prado-museum-5bc9du.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Prado Museum\" in Madrid, Spain. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "spain|act|เมืองเก่าโตเลโด (มรดกโลก)|0",
+  "file": "img/gen/spain/toledo-old-town-skyline-ry3fsu.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Toledo old town skyline\" in Madrid, Spain. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "spain|act|Sagrada Família (บัตรพร้อมหอคอย)|0",
+  "file": "img/gen/spain/sagrada-familia-hw0bc0.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Sagrada Família (บัตรพร้อมหอคอย)\" in Barcelona, Spain. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "spain|act|Park Güell|0",
+  "file": "img/gen/spain/park-guell-18j7dvv.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Park Güell\" in Barcelona, Spain. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "spain|act|Casa Batlló ประสบการณ์ 10D|0",
+  "file": "img/gen/spain/casa-batllo-10d-16cca53.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Casa Batlló ประสบการณ์ 10D\" in Barcelona, Spain. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "spain|act|ย่าน El Born + คาเฟ่ฮอปปิ้ง|0",
+  "file": "img/gen/spain/el-born-xdea9h.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ย่าน El Born + คาเฟ่ฮอปปิ้ง\" in Barcelona, Spain. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "spain|act|Las Rozas Village Outlet|0",
+  "file": "img/gen/spain/las-rozas-village-outlet-uc9j8l.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Las Rozas Village Outlet\" in Madrid, Spain. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "spain|act|La Roca Village Outlet|0",
+  "file": "img/gen/spain/la-roca-village-outlet-1r6x1m4.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"La Roca Village Outlet\" in Barcelona, Spain. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "spain|act|ช้อปปิ้ง Gran Vía / Passeig de Gràcia|0",
+  "file": "img/gen/spain/gran-via-passeig-de-gracia-61tfqz.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ช้อปปิ้ง Gran Vía / Passeig de Gràcia\" in Spain. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "spain|act|Aire Ancient Baths (สปาน้ำแร่)|0",
+  "file": "img/gen/spain/aire-ancient-baths-tvczkh.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Aire Ancient Baths (สปาน้ำแร่)\" in Barcelona, Spain. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "spain|act|ภูเขา Montserrat + รถไฟฟันเฟือง|0",
+  "file": "img/gen/spain/montserrat-3yqw0f.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ภูเขา Montserrat + รถไฟฟันเฟือง\" in Barcelona, Spain. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "spain|act|ล่องเรือใบชายฝั่งบาร์เซโลนา|0",
+  "file": "img/gen/spain/sailing-boat-off-the-barcelona-coast-7msszj.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"sailing boat off the Barcelona coast\" in Barcelona, Spain. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "spain|act|คลาสทำปาเอญ่า + ตลาด Boqueria|0",
+  "file": "img/gen/spain/boqueria-i8a7es.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"คลาสทำปาเอญ่า + ตลาด Boqueria\" in Barcelona, Spain. Show a beautifully plated local specialty on a restaurant table, appetizing close-up with the venue softly behind."
+ },
+ {
+  "slot": "spain|act|ชิมไวน์แคว้น Penedès|0",
+  "file": "img/gen/spain/penedes-7jcm0r.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ชิมไวน์แคว้น Penedès\" in Barcelona, Spain. Show a beautifully plated local specialty on a restaurant table, appetizing close-up with the venue softly behind."
+ },
+ {
+  "slot": "spain|act|Private shopper ถนน Serrano|0",
+  "file": "img/gen/spain/private-shopper-serrano-s3nrs7.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Private shopper ถนน Serrano\" in Madrid, Spain. Show an exclusive, refined experience with premium details, elegant and understated."
+ },
+ {
+  "slot": "south-india|act|พระราชวังไมซอร์ (ชมไฟยามค่ำ)|0",
+  "file": "img/gen/south-india/mysore-palace-illuminated-at-night-z6tn6n.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Mysore Palace illuminated at night\" in Mysuru, South India (Karnataka). Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "south-india|act|วัด Chamundeshwari บนเขา|0",
+  "file": "img/gen/south-india/chamundeshwari-2lozez.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"วัด Chamundeshwari บนเขา\" in Mysuru, South India (Karnataka). Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "south-india|act|สวน Brindavan น้ำพุดนตรี|0",
+  "file": "img/gen/south-india/brindavan-60yt97.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"สวน Brindavan น้ำพุดนตรี\" in Mysuru, South India (Karnataka). Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "south-india|act|พระราชวังเบงกาลูรู|0",
+  "file": "img/gen/south-india/bangalore-palace-1df41fi.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Bangalore Palace\" in Bengaluru, South India (Karnataka). Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "south-india|act|สวนพฤกษศาสตร์ Lalbagh|0",
+  "file": "img/gen/south-india/lalbagh-z5duh0.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"สวนพฤกษศาสตร์ Lalbagh\" in Bengaluru, South India (Karnataka). Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "south-india|act|Ayurveda Spa ที่ Soukya Holistic|0",
+  "file": "img/gen/south-india/ayurveda-spa-soukya-holistic-ae5zcn.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Ayurveda Spa ที่ Soukya Holistic\" in Bengaluru, South India (Karnataka). Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "south-india|act|คลาสโยคะ + สมาธิ|0",
+  "file": "img/gen/south-india/yoga-and-meditation-session-in-a-garden-pavilion-lwof9m.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"yoga and meditation session in a garden pavilion\" in South India (Karnataka). Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "south-india|act|ไร่กาแฟ Coorg (เต็มวัน)|0",
+  "file": "img/gen/south-india/coorg-1m1uyyu.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ไร่กาแฟ Coorg (เต็มวัน)\" in Mysuru, South India (Karnataka). Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "south-india|act|UB City ลักชัวรีมอลล์|0",
+  "file": "img/gen/south-india/ub-city-ai36p2.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"UB City ลักชัวรีมอลล์\" in Bengaluru, South India (Karnataka). Show an exclusive, refined experience with premium details, elegant and understated."
+ },
+ {
+  "slot": "south-india|act|ช้อปผ้าไหมไมซอร์ KSIC|0",
+  "file": "img/gen/south-india/ksic-16jf1r1.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ช้อปผ้าไหมไมซอร์ KSIC\" in Mysuru, South India (Karnataka). Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "south-india|act|Commercial Street / Phoenix Marketcity|0",
+  "file": "img/gen/south-india/commercial-street-phoenix-marketcity-aid903.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Commercial Street / Phoenix Marketcity\" in Bengaluru, South India (Karnataka). Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "south-india|act|Church Street & Indiranagar คาเฟ่|0",
+  "file": "img/gen/south-india/church-street-indiranagar-1r7o0fi.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Church Street & Indiranagar คาเฟ่\" in Bengaluru, South India (Karnataka). Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "south-india|act|Nandi Hills ชมพระอาทิตย์ขึ้น + ปั่นจักรยาน|0",
+  "file": "img/gen/south-india/nandi-hills-m2c3i8.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Nandi Hills ชมพระอาทิตย์ขึ้น + ปั่นจักรยาน\" in Bengaluru, South India (Karnataka). Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "south-india|act|ชิมไวน์ Grover Zampa|0",
+  "file": "img/gen/south-india/grover-zampa-1msy024.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ชิมไวน์ Grover Zampa\" in Bengaluru, South India (Karnataka). Show a beautifully plated local specialty on a restaurant table, appetizing close-up with the venue softly behind."
+ },
+ {
+  "slot": "south-india|act|ชมคริกเก็ต IPL ที่ Chinnaswamy|0",
+  "file": "img/gen/south-india/ipl-chinnaswamy-11fc3v4.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ชมคริกเก็ต IPL ที่ Chinnaswamy\" in Bengaluru, South India (Karnataka). Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "tokyo|act|วัดอาซากุสะ เซ็นโซจิ|0",
+  "file": "img/gen/tokyo/senso-ji-temple-in-asakusa-2lrbar.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Senso-ji temple in Asakusa\" in Tokyo, Tokyo, Japan. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "tokyo|act|ภูเขาไฟฟูจิ + ทะเลสาบคาวากูจิโกะ|0",
+  "file": "img/gen/tokyo/mount-fuji-over-lake-kawaguchiko-9g8qfl.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Mount Fuji over Lake Kawaguchiko\" in Tokyo, Tokyo, Japan. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "tokyo|act|ออนเซ็นฮาโกเนะ + ล่องเรือ|0",
+  "file": "img/gen/tokyo/hakone-onsen-and-pirate-ship-on-lake-ashi-1kst9vl.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Hakone onsen and pirate ship on Lake Ashi\" in Tokyo, Tokyo, Japan. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "tokyo|act|teamLab Planets|0",
+  "file": "img/gen/tokyo/teamlab-planets-e2gv7j.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"teamLab Planets\" in Tokyo, Tokyo, Japan. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "tokyo|act|Shibuya Sky + Shibuya Crossing|0",
+  "file": "img/gen/tokyo/shibuya-sky-shibuya-crossing-2gejw.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Shibuya Sky + Shibuya Crossing\" in Tokyo, Tokyo, Japan. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "tokyo|act|Gotemba Premium Outlets|0",
+  "file": "img/gen/tokyo/gotemba-premium-outlets-1ilgaqs.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Gotemba Premium Outlets\" in Tokyo, Tokyo, Japan. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "tokyo|act|ช้อปปิ้งกินซ่า|0",
+  "file": "img/gen/tokyo/ginza-luxury-shopping-district-1ad2e1z.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Ginza luxury shopping district\" in Tokyo, Tokyo, Japan. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "tokyo|act|อากิฮาบาระ & ฮาราจูกุ|0",
+  "file": "img/gen/tokyo/harajuku-takeshita-street-and-akihabara-2kmcyw.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Harajuku Takeshita Street and Akihabara\" in Tokyo, Tokyo, Japan. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "tokyo|act|Tokyo DisneySea|0",
+  "file": "img/gen/tokyo/tokyo-disneysea-1pqzwet.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Tokyo DisneySea\" in Tokyo, Tokyo, Japan. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "tokyo|act|ชมเกม J.League|0",
+  "file": "img/gen/tokyo/jleague-vindem.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ชมเกม J.League\" in Tokyo, Tokyo, Japan. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "tokyo|act|ทัวร์ Japan National Stadium|0",
+  "file": "img/gen/tokyo/japan-national-stadium-10fvijr.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ทัวร์ Japan National Stadium\" in Tokyo, Tokyo, Japan. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "tokyo|act|คลาสทำซูชิ|0",
+  "file": "img/gen/tokyo/sushi-making-class-with-a-master-chef-37z22p.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"sushi-making class with a master chef\" in Tokyo, Tokyo, Japan. Show a beautifully plated local specialty on a restaurant table, appetizing close-up with the venue softly behind."
+ },
+ {
+  "slot": "tokyo|act|พิธีชงชา + ใส่กิโมโน|0",
+  "file": "img/gen/tokyo/japanese-tea-ceremony-in-a-tatami-room-8z1ald.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Japanese tea ceremony in a tatami room\" in Tokyo, Tokyo, Japan. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "tokyo|act|สวน Shinjuku Gyoen|0",
+  "file": "img/gen/tokyo/shinjuku-gyoen-a5jfgt.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"สวน Shinjuku Gyoen\" in Tokyo, Tokyo, Japan. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "tokyo|act|Private dinner cruise อ่าวโตเกียว|0",
+  "file": "img/gen/tokyo/private-dinner-cruise-1aozp3k.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Private dinner cruise อ่าวโตเกียว\" in Tokyo, Tokyo, Japan. Show an exclusive, refined experience with premium details, elegant and understated."
+ },
+ {
+  "slot": "osaka|act|Universal Studios Japan|0",
+  "file": "img/gen/osaka/universal-studios-japan-tmotkf.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Universal Studios Japan\" in Osaka, Osaka and Kyoto, Japan. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "osaka|act|ปราสาทโอซาก้า|0",
+  "file": "img/gen/osaka/osaka-castle-1j83j6c.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Osaka Castle\" in Osaka, Osaka and Kyoto, Japan. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "osaka|act|โดทงโบริ & ชินไซบาชิ|0",
+  "file": "img/gen/osaka/dotonbori-canal-with-neon-signs-zh9lio.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Dotonbori canal with neon signs\" in Osaka, Osaka and Kyoto, Japan. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "osaka|act|Rinku Premium Outlets|0",
+  "file": "img/gen/osaka/rinku-premium-outlets-1q24twf.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Rinku Premium Outlets\" in Osaka, Osaka and Kyoto, Japan. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "osaka|act|Umeda Sky Building|0",
+  "file": "img/gen/osaka/umeda-sky-building-1jwgtps.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Umeda Sky Building\" in Osaka, Osaka and Kyoto, Japan. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "osaka|act|teamLab Botanical Garden|0",
+  "file": "img/gen/osaka/teamlab-botanical-garden-1j5wsk3.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"teamLab Botanical Garden\" in Osaka, Osaka and Kyoto, Japan. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "osaka|act|ออนเซ็นอาริมะ|0",
+  "file": "img/gen/osaka/arima-onsen-hot-spring-town-18vz5gc.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Arima Onsen hot spring town\" in Osaka, Osaka and Kyoto, Japan. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "osaka|act|สวนกวางนารา|0",
+  "file": "img/gen/osaka/deer-in-nara-park-k1ahi8.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"deer in Nara Park\" in Osaka and Kyoto, Japan. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "osaka|act|ชมเกม Gamba / Cerezo Osaka|0",
+  "file": "img/gen/osaka/gamba-cerezo-osaka-1tn6qi.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ชมเกม Gamba / Cerezo Osaka\" in Osaka, Osaka and Kyoto, Japan. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "osaka|act|ศาลเจ้าฟูชิมิ อินาริ|0",
+  "file": "img/gen/osaka/fushimi-inari-shrine-torii-gate-tunnel-kzl7jp.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Fushimi Inari shrine torii gate tunnel\" in Kyoto, Osaka and Kyoto, Japan. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "osaka|act|วัดคิโยมิสึ + นิเนนซากะ|0",
+  "file": "img/gen/osaka/kiyomizu-dera-temple-and-ninenzaka-slope-qcijmo.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Kiyomizu-dera temple and Ninenzaka slope\" in Kyoto, Osaka and Kyoto, Japan. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "osaka|act|ป่าไผ่อาราชิยามะ + รถไฟ Sagano|0",
+  "file": "img/gen/osaka/sagano-av6vit.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ป่าไผ่อาราชิยามะ + รถไฟ Sagano\" in Kyoto, Osaka and Kyoto, Japan. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "osaka|act|ล่องแก่งโฮซุกาวะ|0",
+  "file": "img/gen/osaka/hozugawa-river-boat-ride-x5xzhy.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Hozugawa river boat ride\" in Kyoto, Osaka and Kyoto, Japan. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "osaka|act|พิธีชงชาเกียวโต|0",
+  "file": "img/gen/osaka/kyoto-tea-ceremony-in-a-traditional-tea-house-urbr05.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Kyoto tea ceremony in a traditional tea house\" in Kyoto, Osaka and Kyoto, Japan. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "osaka|act|Private Geisha dinner ย่านกิอง|0",
+  "file": "img/gen/osaka/private-geisha-dinner-n0nx59.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Private Geisha dinner ย่านกิอง\" in Kyoto, Osaka and Kyoto, Japan. Show an exclusive, refined experience with premium details, elegant and understated."
+ },
+ {
+  "slot": "seoul|act|พระราชวังเคียงบก + ใส่ฮันบก|0",
+  "file": "img/gen/seoul/gyeongbokgung-palace-with-visitors-in-hanbok-cksd37.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Gyeongbokgung Palace with visitors in hanbok\" in Seoul, Seoul, South Korea. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "seoul|act|หมู่บ้านบุกชอนฮันอก|0",
+  "file": "img/gen/seoul/bukchon-hanok-village-1tmwqri.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Bukchon Hanok Village\" in Seoul, Seoul, South Korea. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "seoul|act|เกาะนามิ + Petite France|0",
+  "file": "img/gen/seoul/petite-france-1izqz5o.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"เกาะนามิ + Petite France\" in Seoul, Seoul, South Korea. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "seoul|act|Lotte World Adventure|0",
+  "file": "img/gen/seoul/lotte-world-adventure-14uwbra.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Lotte World Adventure\" in Seoul, Seoul, South Korea. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "seoul|act|สกีรีสอร์ท (ฤดูหนาว)|0",
+  "file": "img/gen/seoul/korean-ski-resort-slopes-in-winter-126yy5i.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Korean ski resort slopes in winter\" in Seoul, Seoul, South Korea. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "seoul|act|Starfield COEX Library|0",
+  "file": "img/gen/seoul/starfield-coex-library-1u5x15k.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Starfield COEX Library\" in Seoul, Seoul, South Korea. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "seoul|act|ย่านซองซู คาเฟ่ดีไซน์|0",
+  "file": "img/gen/seoul/seongsu-dong-design-cafes-edxafy.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Seongsu-dong design cafes\" in Seoul, Seoul, South Korea. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "seoul|act|HYBE Insight / K-pop experience|0",
+  "file": "img/gen/seoul/hybe-insight-k-pop-experience-j0t4ki.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"HYBE Insight / K-pop experience\" in Seoul, Seoul, South Korea. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "seoul|act|Seoul Sky (Lotte World Tower)|0",
+  "file": "img/gen/seoul/lotte-world-tower-1nwxmvf.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Lotte World Tower\" in Seoul, Seoul, South Korea. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "seoul|act|เมียงดง & ฮงแด|0",
+  "file": "img/gen/seoul/myeongdong-shopping-street-wxtyps.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Myeongdong shopping street\" in Seoul, Seoul, South Korea. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "seoul|act|Lotte Premium Outlet / ดิวตี้ฟรี|0",
+  "file": "img/gen/seoul/lotte-premium-outlet-1h1wrjs.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Lotte Premium Outlet / ดิวตี้ฟรี\" in Seoul, Seoul, South Korea. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "seoul|act|จิมจิลบัง Dragon Hill Spa|0",
+  "file": "img/gen/seoul/dragon-hill-spa-1p5byjk.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"จิมจิลบัง Dragon Hill Spa\" in Seoul, Seoul, South Korea. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "seoul|act|K-Beauty Clinic treatment|0",
+  "file": "img/gen/seoul/k-beauty-clinic-treatment-f1gsf8.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"K-Beauty Clinic treatment\" in Seoul, Seoul, South Korea. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "seoul|act|ชมเกม K League (FC Seoul)|0",
+  "file": "img/gen/seoul/fc-seoul-1gi5ss7.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"FC Seoul\" in Seoul, Seoul, South Korea. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "seoul|act|ทัวร์ DMZ|0",
+  "file": "img/gen/seoul/dmz-14tpmbt.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ทัวร์ DMZ\" in Seoul, Seoul, South Korea. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "uk|act|ชมเกม Premier League (ตั๋ว Hospitality)|0",
+  "file": "img/gen/uk/hospitality-iw7rcv.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ตั๋ว Hospitality\" in England, United Kingdom. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "uk|act|ชมเกม Premier League (ตั๋วทั่วไป)|0",
+  "file": "img/gen/uk/premier-league-not5mr.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ชมเกม Premier League (ตั๋วทั่วไป)\" in England, United Kingdom. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "uk|act|Old Trafford Stadium Tour|0",
+  "file": "img/gen/uk/old-trafford-stadium-tour-ckyo20.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Old Trafford Stadium Tour\" in Manchester, England, United Kingdom. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "uk|act|Etihad Stadium Tour (Man City)|0",
+  "file": "img/gen/uk/man-city-4zhngq.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Man City\" in Manchester, England, United Kingdom. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "uk|act|Anfield Stadium Tour (Liverpool)|0",
+  "file": "img/gen/uk/liverpool-livxc1.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Liverpool\" in Manchester, England, United Kingdom. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "uk|act|Emirates / Stamford Bridge Tour|0",
+  "file": "img/gen/uk/emirates-stamford-bridge-tour-18mdk0q.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Emirates / Stamford Bridge Tour\" in London, England, United Kingdom. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "uk|act|Tower of London|0",
+  "file": "img/gen/uk/tower-of-london-re6qry.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Tower of London\" in London, England, United Kingdom. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "uk|act|British Museum|0",
+  "file": "img/gen/uk/british-museum-164t1yr.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"British Museum\" in London, England, United Kingdom. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "uk|act|Bicester Village Outlet|0",
+  "file": "img/gen/uk/bicester-village-outlet-1o88u8e.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Bicester Village Outlet\" in London, England, United Kingdom. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "uk|act|Oxford Street & Harrods|0",
+  "file": "img/gen/uk/oxford-street-harrods-1ulhwr2.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Oxford Street & Harrods\" in London, England, United Kingdom. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "uk|act|London Eye|0",
+  "file": "img/gen/uk/london-eye-3hpl9p.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"London Eye\" in London, England, United Kingdom. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "uk|act|Warner Bros. Studio Tour – Harry Potter|0",
+  "file": "img/gen/uk/warner-bros-studio-tour-harry-potter-1s7pnn2.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Warner Bros. Studio Tour – Harry Potter\" in London, England, United Kingdom. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "uk|act|Cotswolds หมู่บ้านชนบท|0",
+  "file": "img/gen/uk/cotswolds-xh75lf.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Cotswolds หมู่บ้านชนบท\" in London, England, United Kingdom. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "uk|act|Stonehenge + Bath (โรมันบาธ)|0",
+  "file": "img/gen/uk/stonehenge-bath-1c8xozz.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Stonehenge + Bath (โรมันบาธ)\" in London, England, United Kingdom. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "uk|act|ล่องเรือแม่น้ำเทมส์|0",
+  "file": "img/gen/uk/river-thames-cruise-past-tower-bridge-22ma7z.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"River Thames cruise past Tower Bridge\" in London, England, United Kingdom. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "italy|act|มหาวิหารดูโอโม่ + ดาดฟ้า|0",
+  "file": "img/gen/italy/milan-cathedral-rooftop-terraces-6zbfos.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Milan Cathedral rooftop terraces\" in Milan, Italy. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "italy|act|ภาพ The Last Supper|0",
+  "file": "img/gen/italy/the-last-supper-1eiy0yv.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ภาพ The Last Supper\" in Milan, Italy. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "italy|act|Galleria Vittorio Emanuele II & Montenapoleone|0",
+  "file": "img/gen/italy/galleria-vittorio-emanuele-ii-montenapoleone-1bq99rk.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Galleria Vittorio Emanuele II & Montenapoleone\" in Milan, Italy. Show an exclusive, refined experience with premium details, elegant and understated."
+ },
+ {
+  "slot": "italy|act|Serravalle Designer Outlet|0",
+  "file": "img/gen/italy/serravalle-designer-outlet-1cacep0.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Serravalle Designer Outlet\" in Milan, Italy. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "italy|act|ทะเลสาบโคโม + ล่องเรือ|0",
+  "file": "img/gen/italy/lake-como-boat-cruise-past-lakeside-villas-74dxhp.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Lake Como boat cruise past lakeside villas\" in Milan, Italy. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "italy|act|ทัวร์สนาม San Siro|0",
+  "file": "img/gen/italy/san-siro-kxy94m.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ทัวร์สนาม San Siro\" in Milan, Italy. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "italy|act|ชมเกม Serie A (Inter/AC Milan)|0",
+  "file": "img/gen/italy/interac-milan-o9rym8.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Inter/AC Milan\" in Milan, Italy. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "italy|act|Fondazione Prada ศิลปะร่วมสมัย|0",
+  "file": "img/gen/italy/fondazione-prada-1prz0al.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Fondazione Prada ศิลปะร่วมสมัย\" in Milan, Italy. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "italy|act|โคลอสเซียม + Roman Forum|0",
+  "file": "img/gen/italy/roman-forum-1xxl5u1.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"โคลอสเซียม + Roman Forum\" in Rome, Italy. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "italy|act|วาติกัน + โบสถ์ซิสทีน|0",
+  "file": "img/gen/italy/st-peters-square-at-the-vatican-pgh70d.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"St Peter's Square at the Vatican\" in Rome, Italy. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "italy|act|น้ำพุเทรวี่ & บันไดสเปน|0",
+  "file": "img/gen/italy/trevi-fountain-1n5orag.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Trevi Fountain\" in Rome, Italy. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "italy|act|Castel Romano Outlet|0",
+  "file": "img/gen/italy/castel-romano-outlet-ekqplk.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Castel Romano Outlet\" in Rome, Italy. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "italy|act|ขี่ Vespa ทัวร์โรม|0",
+  "file": "img/gen/italy/vespa-kkvrvb.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ขี่ Vespa ทัวร์โรม\" in Rome, Italy. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "italy|act|สปาน้ำแร่ Terme di Saturnia|0",
+  "file": "img/gen/italy/terme-di-saturnia-1o9af8s.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"สปาน้ำแร่ Terme di Saturnia\" in Rome, Italy. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "italy|act|คลาสทำพาสต้า + ชิมไวน์|0",
+  "file": "img/gen/italy/fresh-pasta-making-class-with-italian-wine-tasti-ixqqj0.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"fresh pasta-making class with Italian wine tasting\" in Rome, Italy. Show a beautifully plated local specialty on a restaurant table, appetizing close-up with the venue softly behind."
+ },
+ {
+  "slot": "swiss|act|ยอดเขาจุงเฟรา (Top of Europe)|0",
+  "file": "img/gen/swiss/top-of-europe-kw5qiq.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Top of Europe\" in Interlaken, Switzerland. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "swiss|act|ยอดเขาทิตลิส + กระเช้าหมุน|0",
+  "file": "img/gen/swiss/mount-titlis-rotating-cable-car-above-glaciers-1x31gn6.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Mount Titlis rotating cable car above glaciers\" in Lucerne, Switzerland. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "swiss|act|เมืองเก่าลูเซิร์น + สะพาน Kapellbrücke|0",
+  "file": "img/gen/swiss/kapellbrucke-v42ttd.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"เมืองเก่าลูเซิร์น + สะพาน Kapellbrücke\" in Lucerne, Switzerland. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "swiss|act|ล่องเรือทะเลสาบลูเซิร์น|0",
+  "file": "img/gen/swiss/lake-lucerne-paddle-steamer-cruise-1hlv6p8.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Lake Lucerne paddle steamer cruise\" in Lucerne, Switzerland. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "swiss|act|Bürgenstock Alpine Spa day pass|0",
+  "file": "img/gen/swiss/burgenstock-alpine-spa-day-pass-1ttkfif.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Bürgenstock Alpine Spa day pass\" in Lucerne, Switzerland. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "swiss|act|ช้อปนาฬิกา Bucherer|0",
+  "file": "img/gen/swiss/bucherer-tj75dy.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ช้อปนาฬิกา Bucherer\" in Lucerne, Switzerland. Show an exclusive, refined experience with premium details, elegant and understated."
+ },
+ {
+  "slot": "swiss|act|ช้อปปิ้ง Mall of Switzerland|0",
+  "file": "img/gen/swiss/mall-of-switzerland-1g7thbz.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ช้อปปิ้ง Mall of Switzerland\" in Lucerne, Switzerland. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "swiss|act|Lindt Home of Chocolate|0",
+  "file": "img/gen/swiss/lindt-home-of-chocolate-rzahgo.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Lindt Home of Chocolate\" in Lucerne, Switzerland. Show a beautifully plated local specialty on a restaurant table, appetizing close-up with the venue softly behind."
+ },
+ {
+  "slot": "swiss|act|FIFA Museum ซูริค|0",
+  "file": "img/gen/swiss/fifa-museum-1gs4ss.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"FIFA Museum ซูริค\" in Lucerne, Switzerland. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "swiss|act|Grindelwald First Cliff Walk + Flyer|0",
+  "file": "img/gen/swiss/grindelwald-first-cliff-walk-flyer-jm0ku4.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Grindelwald First Cliff Walk + Flyer\" in Interlaken, Switzerland. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "swiss|act|พาราไกลดิ้งอินเทอร์ลาเคน|0",
+  "file": "img/gen/swiss/tandem-paragliding-over-interlaken-3cpitp.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"tandem paragliding over Interlaken\" in Interlaken, Switzerland. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "swiss|act|หมู่บ้าน Lauterbrunnen + น้ำตก|0",
+  "file": "img/gen/swiss/lauterbrunnen-17pjed3.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"หมู่บ้าน Lauterbrunnen + น้ำตก\" in Interlaken, Switzerland. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "swiss|act|รถไฟพาโนรามา GoldenPass Express|0",
+  "file": "img/gen/swiss/goldenpass-express-1fdp1dw.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"รถไฟพาโนรามา GoldenPass Express\" in Switzerland. Show an exclusive, refined experience with premium details, elegant and understated."
+ },
+ {
+  "slot": "paris|act|หอไอเฟล ชั้น 2|0",
+  "file": "img/gen/paris/view-from-the-eiffel-tower-second-floor-1buyl3x.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"view from the Eiffel Tower second floor\" in Paris, Paris, France. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "paris|act|พิพิธภัณฑ์ลูฟวร์|0",
+  "file": "img/gen/paris/louvre-museum-and-glass-pyramid-1am0dph.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Louvre Museum and glass pyramid\" in Paris, Paris, France. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "paris|act|พระราชวังแวร์ซายส์|0",
+  "file": "img/gen/paris/palace-of-versailles-and-its-gardens-1ky665s.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Palace of Versailles and its gardens\" in Paris, Paris, France. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "paris|act|La Vallée Village Outlet|0",
+  "file": "img/gen/paris/la-vallee-village-outlet-jvo41q.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"La Vallée Village Outlet\" in Paris, Paris, France. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "paris|act|Galeries Lafayette + Champs-Élysées|0",
+  "file": "img/gen/paris/galeries-lafayette-champs-elysees-47ztym.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Galeries Lafayette + Champs-Élysées\" in Paris, Paris, France. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "paris|act|ย่าน Le Marais & คาเฟ่ฮอปปิ้ง|0",
+  "file": "img/gen/paris/le-marais-19n9qi.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ย่าน Le Marais & คาเฟ่ฮอปปิ้ง\" in Paris, Paris, France. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "paris|act|Atelier des Lumières ศิลปะดิจิทัล|0",
+  "file": "img/gen/paris/atelier-des-lumieres-pvfevv.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Atelier des Lumières ศิลปะดิจิทัล\" in Paris, Paris, France. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "paris|act|ชมเกม Ligue 1 (PSG ที่ Parc des Princes)|0",
+  "file": "img/gen/paris/psg-parc-des-princes-1u119sc.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"PSG ที่ Parc des Princes\" in Paris, Paris, France. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "paris|act|ทัวร์สนาม Parc des Princes|0",
+  "file": "img/gen/paris/parc-des-princes-mjbr7d.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ทัวร์สนาม Parc des Princes\" in Paris, Paris, France. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "paris|act|Disneyland Paris|0",
+  "file": "img/gen/paris/disneyland-paris-zgjjo9.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Disneyland Paris\" in Paris, Paris, France. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "paris|act|ชิมแชมเปญเมือง Reims|0",
+  "file": "img/gen/paris/reims-12m8ccq.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ชิมแชมเปญเมือง Reims\" in Paris, Paris, France. Show a beautifully plated local specialty on a restaurant table, appetizing close-up with the venue softly behind."
+ },
+ {
+  "slot": "paris|act|สปาหรู Guerlain|0",
+  "file": "img/gen/paris/guerlain-1ifnm26.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"สปาหรู Guerlain\" in Paris, Paris, France. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "paris|act|Personal shopper Avenue Montaigne|0",
+  "file": "img/gen/paris/personal-shopper-avenue-montaigne-um85am.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Personal shopper Avenue Montaigne\" in Paris, Paris, France. Show an exclusive, refined experience with premium details, elegant and understated."
+ },
+ {
+  "slot": "paris|act|บ้านโมเนต์ เมือง Giverny|0",
+  "file": "img/gen/paris/giverny-12i775c.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"บ้านโมเนต์ เมือง Giverny\" in Paris, Paris, France. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "dubai|act|Burj Khalifa At The Top ชั้น 124–125|0",
+  "file": "img/gen/dubai/burj-khalifa-at-the-top-124125-qjf4re.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Burj Khalifa At The Top ชั้น 124–125\" in Dubai, Dubai and Abu Dhabi, UAE. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "dubai|act|Desert Safari + BBQ dinner|0",
+  "file": "img/gen/dubai/desert-safari-bbq-dinner-1a8ii24.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Desert Safari + BBQ dinner\" in Dubai, Dubai and Abu Dhabi, UAE. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "dubai|act|Museum of the Future|0",
+  "file": "img/gen/dubai/museum-of-the-future-1xlpv9q.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Museum of the Future\" in Dubai, Dubai and Abu Dhabi, UAE. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "dubai|act|Dubai Mall + น้ำพุดูไบ|0",
+  "file": "img/gen/dubai/dubai-mall-orwdof.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Dubai Mall + น้ำพุดูไบ\" in Dubai, Dubai and Abu Dhabi, UAE. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "dubai|act|Gold & Spice Souk + เรือ Abra|0",
+  "file": "img/gen/dubai/gold-spice-souk-abra-rr7z1j.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Gold & Spice Souk + เรือ Abra\" in Dubai, Dubai and Abu Dhabi, UAE. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "dubai|act|Mall of the Emirates + Ski Dubai|0",
+  "file": "img/gen/dubai/mall-of-the-emirates-ski-dubai-1c8ib3o.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Mall of the Emirates + Ski Dubai\" in Dubai, Dubai and Abu Dhabi, UAE. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "dubai|act|Talise Spa (Burj Al Arab)|0",
+  "file": "img/gen/dubai/burj-al-arab-ahbb86.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Burj Al Arab\" in Dubai, Dubai and Abu Dhabi, UAE. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "dubai|act|Skydive Dubai|0",
+  "file": "img/gen/dubai/skydive-dubai-15pde5x.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Skydive Dubai\" in Dubai, Dubai and Abu Dhabi, UAE. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "dubai|act|ล่องยอชต์ Dubai Marina|0",
+  "file": "img/gen/dubai/dubai-marina-1hy7r8t.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ล่องยอชต์ Dubai Marina\" in Dubai, Dubai and Abu Dhabi, UAE. Show an exclusive, refined experience with premium details, elegant and understated."
+ },
+ {
+  "slot": "dubai|act|ทัวร์สนามฟุตบอล / ชมเกม UAE Pro League|0",
+  "file": "img/gen/dubai/uae-pro-league-1vrwbgo.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ทัวร์สนามฟุตบอล / ชมเกม UAE Pro League\" in Dubai, Dubai and Abu Dhabi, UAE. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "dubai|act|มัสยิด Sheikh Zayed|0",
+  "file": "img/gen/dubai/sheikh-zayed-1sv1hc6.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"มัสยิด Sheikh Zayed\" in Abu dhabi, Dubai and Abu Dhabi, UAE. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "dubai|act|Louvre Abu Dhabi|0",
+  "file": "img/gen/dubai/louvre-abu-dhabi-74xvqo.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Louvre Abu Dhabi\" in Abu dhabi, Dubai and Abu Dhabi, UAE. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "dubai|act|Ferrari World Yas Island|0",
+  "file": "img/gen/dubai/ferrari-world-yas-island-xywggw.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Ferrari World Yas Island\" in Abu dhabi, Dubai and Abu Dhabi, UAE. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "taipei|act|ตึกไทเป 101 Observatory|0",
+  "file": "img/gen/taipei/101-observatory-rvivy8.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ตึกไทเป 101 Observatory\" in Taipei, Taipei, Taiwan. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "taipei|act|จิ่วเฟิ่น + สือเฟิ่น ปล่อยโคม|0",
+  "file": "img/gen/taipei/jiufen-old-street-with-red-lanterns-and-shifen-s-11fopo2.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Jiufen old street with red lanterns and Shifen sky lanterns\" in Taipei, Taipei, Taiwan. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "taipei|act|อุทยานเย่หลิ่ว|0",
+  "file": "img/gen/taipei/yehliu-geopark-rock-formations-tz9jw2.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Yehliu Geopark rock formations\" in Taipei, Taipei, Taiwan. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "taipei|act|ออนเซ็นเป่ยโถว|0",
+  "file": "img/gen/taipei/beitou-hot-springs-1g277qi.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Beitou hot springs\" in Taipei, Taipei, Taiwan. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "taipei|act|ซีเหมินติง & Huashan 1914|0",
+  "file": "img/gen/taipei/huashan-1914-1cesada.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ซีเหมินติง & Huashan 1914\" in Taipei, Taipei, Taiwan. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "taipei|act|พิพิธภัณฑ์พระราชวังแห่งชาติ|0",
+  "file": "img/gen/taipei/national-palace-museum-taipei-1phv5ea.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"National Palace Museum Taipei\" in Taipei, Taipei, Taiwan. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "taipei|act|ทะเลสาบสุริยันจันทรา|0",
+  "file": "img/gen/taipei/sun-moon-lake-7pcipb.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Sun Moon Lake\" in Taipei, Taipei, Taiwan. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "taipei|act|ปั่นจักรยานริมแม่น้ำ|0",
+  "file": "img/gen/taipei/riverside-cycling-path-in-taipei-1t8rjbq.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"riverside cycling path in Taipei\" in Taipei, Taipei, Taiwan. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "taipei|act|Mitsui Outlet Park Linkou|0",
+  "file": "img/gen/taipei/mitsui-outlet-park-linkou-ut6zbu.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Mitsui Outlet Park Linkou\" in Taipei, Taipei, Taiwan. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "taipei|act|ช้อปปิ้งย่านซินอี้|0",
+  "file": "img/gen/taipei/xinyi-shopping-district-with-department-stores-amxg90.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Xinyi shopping district with department stores\" in Taipei, Taipei, Taiwan. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "taipei|act|คลาสทำเสี่ยวหลงเปา|0",
+  "file": "img/gen/taipei/xiaolongbao-soup-dumpling-making-class-o1g05f.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"xiaolongbao soup dumpling making class\" in Taipei, Taipei, Taiwan. Show a beautifully plated local specialty on a restaurant table, appetizing close-up with the venue softly behind."
+ },
+ {
+  "slot": "taipei|act|ชมเบสบอล CPBL|0",
+  "file": "img/gen/taipei/cpbl-1vtz5xg.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ชมเบสบอล CPBL\" in Taipei, Taipei, Taiwan. Show the stadium exterior and pitch atmosphere on a match day, team colors, grand architecture."
+ },
+ {
+  "slot": "bali|act|นาขั้นบันได Tegallalang|0",
+  "file": "img/gen/bali/tegallalang-1ivacug.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"นาขั้นบันได Tegallalang\" in Bali, Bali, Indonesia. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "bali|act|วัดตานะห์ล็อต ชมพระอาทิตย์ตก|0",
+  "file": "img/gen/bali/tanah-lot-temple-at-sunset-17oq6x6.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Tanah Lot temple at sunset\" in Bali, Bali, Indonesia. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "bali|act|วัดอูลูวาตู + ระบำเกจัก|0",
+  "file": "img/gen/bali/uluwatu-temple-cliffs-with-kecak-dance-1xu0ugv.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Uluwatu temple cliffs with Kecak dance\" in Bali, Bali, Indonesia. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "bali|act|พิธีชำระล้าง Tirta Empul|0",
+  "file": "img/gen/bali/tirta-empul-1u7wysp.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"พิธีชำระล้าง Tirta Empul\" in Bali, Bali, Indonesia. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "bali|act|ปีนภูเขาไฟบาตูร์ชมพระอาทิตย์ขึ้น|0",
+  "file": "img/gen/bali/sunrise-from-the-summit-of-mount-batur-volcano-dk9hfn.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"sunrise from the summit of Mount Batur volcano\" in Bali, Bali, Indonesia. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "bali|act|ล่องแก่ง Ayung River|0",
+  "file": "img/gen/bali/ayung-river-x76q4c.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ล่องแก่ง Ayung River\" in Bali, Bali, Indonesia. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "bali|act|Bali Swing|0",
+  "file": "img/gen/bali/bali-swing-q5xmm0.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Bali Swing\" in Bali, Bali, Indonesia. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "bali|act|Balinese Spa & Massage|0",
+  "file": "img/gen/bali/balinese-spa-massage-15xurlk.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Balinese Spa & Massage\" in Bali, Bali, Indonesia. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "bali|act|โยคะที่ The Yoga Barn|0",
+  "file": "img/gen/bali/the-yoga-barn-1ss67r8.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"โยคะที่ The Yoga Barn\" in Bali, Bali, Indonesia. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus."
+ },
+ {
+  "slot": "bali|act|ช้อปบูติกสมิเนียค|0",
+  "file": "img/gen/bali/seminyak-boutique-shopping-street-mci335.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Seminyak boutique shopping street\" in Bali, Bali, Indonesia. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "bali|act|ตลาดศิลปะอูบุด|0",
+  "file": "img/gen/bali/ubud-art-market-1h0uu7g.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Ubud art market\" in Bali, Bali, Indonesia. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "bali|act|Finns Beach Club|0",
+  "file": "img/gen/bali/finns-beach-club-1cqzoip.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Finns Beach Club\" in Bali, Bali, Indonesia. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "bali|act|ยอชต์ส่วนตัวไปนูซาเปอนีดา|0",
+  "file": "img/gen/bali/private-yacht-at-nusa-penida-8ijd77.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"private yacht at Nusa Penida\" in Bali, Bali, Indonesia. Show an exclusive, refined experience with premium details, elegant and understated."
+ },
+ {
+  "slot": "bali|act|คลาสทำอาหารบาหลี|0",
+  "file": "img/gen/bali/balinese-cooking-class-in-an-open-air-kitchen-1ta45q7.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Balinese cooking class in an open-air kitchen\" in Bali, Bali, Indonesia. Show a beautifully plated local specialty on a restaurant table, appetizing close-up with the venue softly behind."
+ },
+ {
+  "slot": "normandy|act|พิพิธภัณฑ์ Mémorial de Caen|0",
+  "file": "img/gen/normandy/memorial-de-caen-b1f39d.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"พิพิธภัณฑ์ Mémorial de Caen\" in Normandy, Normandy, France. Show the landmark shown in full with its architecture and setting, classic postcard angle. Context: พิพิธภัณฑ์สงครามโลกครั้งที่ 2 และวันดีเดย์"
+ },
+ {
+  "slot": "normandy|act|หาดวันดีเดย์ Omaha Beach|0",
+  "file": "img/gen/normandy/omaha-beach-p74dek.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"หาดวันดีเดย์ Omaha Beach\" in Normandy, Normandy, France. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "normandy|act|ชิมไซเดอร์และกาลวาดอส นอร์มังดี|0",
+  "file": "img/gen/normandy/normandy-cider-and-calvados-tasting-in-an-apple--1fpphtt.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Normandy cider and Calvados tasting in an apple orchard farm\" in Normandy, Normandy, France. Show a beautifully plated local specialty on a restaurant table, appetizing close-up with the venue softly behind."
+ },
+ {
+  "slot": "normandy|act|พิพิธภัณฑ์ลูฟวร์|0",
+  "file": "img/gen/normandy/louvre-museum-and-glass-pyramid-1l2rcya.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Louvre Museum and glass pyramid\" in Paris, Normandy, France. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "normandy|act|พระราชวังแวร์ซายส์|0",
+  "file": "img/gen/normandy/palace-of-versailles-and-its-gardens-rod7q5.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Palace of Versailles and its gardens\" in Paris, Normandy, France. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "normandy|act|La Vallée Village Outlet|0",
+  "file": "img/gen/normandy/la-vallee-village-outlet-16xiej.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"La Vallée Village Outlet\" in Paris, Normandy, France. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ },
+ {
+  "slot": "normandy|act|ย่าน Montmartre + มหาวิหาร Sacré-Cœur|0",
+  "file": "img/gen/normandy/montmartre-sacre-cur-rf2dxe.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ย่าน Montmartre + มหาวิหาร Sacré-Cœur\" in Paris, Normandy, France. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "swiss-italy|act|ยอดเขาทิตลิส + กระเช้าหมุน|0",
+  "file": "img/gen/swiss-italy/mount-titlis-rotating-cable-car-above-glaciers-1fz72i4.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Mount Titlis rotating cable car above glaciers\" in Lucerne, Switzerland and Northern Italy. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "swiss-italy|act|เมืองเก่าเนอชาแตล (Neuchâtel)|0",
+  "file": "img/gen/swiss-italy/neuchatel-n0zp1q.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Neuchâtel\" in Chamonix, Switzerland and Northern Italy. Show the landmark shown in full with its architecture and setting, classic postcard angle. Context: เมืองริมทะเลสาบ อาคารหินทรายสีเหลืองทอง ปราสาทเนอชาแตล และ Collegiate Church"
+ },
+ {
+  "slot": "swiss-italy|act|ภาพ The Last Supper|0",
+  "file": "img/gen/swiss-italy/the-last-supper-1cyfku7.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ภาพ The Last Supper\" in Milan, Switzerland and Northern Italy. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "swiss-italy|act|ทะเลสาบโคโม + ล่องเรือ|0",
+  "file": "img/gen/swiss-italy/lake-como-boat-cruise-past-lakeside-villas-1evcdf9.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Lake Como boat cruise past lakeside villas\" in Milan, Switzerland and Northern Italy. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "stmoritz|act|เดินเล่นเมืองบาดรากาซ + สปาน้ำแร่ Tamina Therme|0",
+  "file": "img/gen/stmoritz/tamina-therme-rv07e.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"เดินเล่นเมืองบาดรากาซ + สปาน้ำแร่ Tamina Therme\" in Bad ragaz, Engadin, Switzerland. Show a calm, luxurious spa or onsen atmosphere, steam, soft light, serene and inviting, no people in focus. Context: เมืองสปาน้ำแร่ในหุบเขาแอลป์"
+ },
+ {
+  "slot": "stmoritz|act|เมืองเก่าซูริค + โบสถ์ Grossmünster|0",
+  "file": "img/gen/stmoritz/grossmunster-g57856.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"เมืองเก่าซูริค + โบสถ์ Grossmünster\" in Zurich, Engadin, Switzerland. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "puglia|act|ล่องเรือชมถ้ำทะเลโปลินญาโน|0",
+  "file": "img/gen/puglia/boat-tour-of-the-sea-caves-of-polignano-a-mare-vig5p0.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"boat tour of the sea caves of Polignano a Mare\" in Polignano a mare, Puglia, Italy. Show an exciting outdoor scene showing the activity in its landscape, sense of scale and motion."
+ },
+ {
+  "slot": "puglia|act|โคลอสเซียม + Roman Forum|0",
+  "file": "img/gen/puglia/roman-forum-dst5qi.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"โคลอสเซียม + Roman Forum\" in Rome, Puglia, Italy. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "puglia|act|น้ำพุเทรวี่ & บันไดสเปน|0",
+  "file": "img/gen/puglia/trevi-fountain-ie7p1j.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Trevi Fountain\" in Rome, Puglia, Italy. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "puglia|act|วาติกัน + โบสถ์ซิสทีน|0",
+  "file": "img/gen/puglia/st-peters-square-at-the-vatican-75pm1o.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"St Peter's Square at the Vatican\" in Rome, Puglia, Italy. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "tasmania|act|MONA พิพิธภัณฑ์ศิลปะร่วมสมัย|0",
+  "file": "img/gen/tasmania/mona-kajxl3.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"MONA พิพิธภัณฑ์ศิลปะร่วมสมัย\" in Hobart, Tasmania, Australia. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "tasmania|act|ตลาด Salamanca + Mount Wellington|0",
+  "file": "img/gen/tasmania/salamanca-mount-wellington-3hcb3i.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"ตลาด Salamanca + Mount Wellington\" in Hobart, Tasmania, Australia. Show the landmark shown in full with its architecture and setting, classic postcard angle."
+ },
+ {
+  "slot": "tasmania|act|Great Ocean Road (เต็มวัน)|0",
+  "file": "img/gen/tasmania/great-ocean-road-1c5ylzo.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Great Ocean Road (เต็มวัน)\" in Melbourne, Tasmania, Australia. Show a sweeping natural landscape, clear air, strong sense of place."
+ },
+ {
+  "slot": "claude-hokkaido-snow|act|พิพิธภัณฑ์กล่องดนตรีโอตารุ (Otaru Music Box Museum)|0",
+  "file": "img/gen/claude-hokkaido-snow/otaru-music-box-museum-vltbz5.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Otaru Music Box Museum\" in OTARU, ญี่ปุ่น. Show a modern, trendy, photogenic spot with contemporary design, cool lighting."
+ },
+ {
+  "slot": "claude-hokkaido-snow|act|ถนนทานุกิโคจิ (Tanukikoji)|0",
+  "file": "img/gen/claude-hokkaido-snow/tanukikoji-liqsj2.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Tanukikoji\" in SAPPORO, ญี่ปุ่น. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded. Context: ถนนช้อปปิ้งมีหลังคา"
+ },
+ {
+  "slot": "claude-hokkaido-snow|act|Mitsui Outlet Park Sapporo Kitahiroshima|0",
+  "file": "img/gen/claude-hokkaido-snow/mitsui-outlet-park-sapporo-kitahiroshima-1s51k0s.jpg",
+  "priority": 3,
+  "prompt": "Photograph of \"Mitsui Outlet Park Sapporo Kitahiroshima\" in SAPPORO, ญี่ปุ่น. Show an elegant shopping street or mall interior with stylish shop fronts, lively but uncrowded."
+ }
+]

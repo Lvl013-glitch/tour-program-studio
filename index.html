@@ -45,6 +45,7 @@ a{color:var(--sea)}
     <button class="tb hi" id="btnSave">บันทึกโปรแกรม</button>
     <button class="tb" id="btnList">โปรแกรมที่บันทึกไว้</button>
     <button class="tb" id="btnNew">เริ่มโปรแกรมใหม่</button>
+    <button class="tb" id="btnReset" title="ล้างค่าที่ตั้งไว้ กลับเป็นค่าเริ่มต้น">รีเซ็ต</button>
     <button class="tb" id="btnFont" title="ขยายตัวอักษร">ก ก+</button>
     <button class="tb" id="btnSet">ตั้งค่า</button>
   </div>
@@ -291,13 +292,131 @@ details.more>summary{cursor:pointer;font-weight:700;color:var(--sea);padding:10p
   .day .d-body .r{break-inside:avoid}.phb{display:none}
 }
 </style>
+
+<style>
+/* ===== V2.3 Minimal theme ===== */
+:root{--bg:light-dark(#f5f5f2,#10161c);--card:light-dark(#ffffff,#161f27);--ink:light-dark(#1d252c,#e9eef2);--mute:light-dark(#6b7680,#93a3b0);--line:light-dark(#e8e6e1,#25323d);--sea:light-dark(#1f5f8b,#6db3e0);--sea2:light-dark(#eef4f8,#16283a);--sand:light-dark(#f6f3ee,#1f2328);--coral:light-dark(#d9643f,#f08a66);--r:14px}
+body{line-height:1.65;letter-spacing:.1px}
+h1,h2,h3{font-weight:600;letter-spacing:.2px}
+.top{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 1px 0 #0000000a}
+.brand b{font-weight:600;color:var(--sea)}.brand small{color:var(--mute);opacity:1}
+.tb{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:42px;font-weight:500}
+.tb:hover{background:var(--sea2)}.tb.hi{background:var(--sea);border-color:var(--sea);color:#fff}
+.steps{gap:2px;padding-bottom:0}
+.steps button{background:transparent;color:var(--mute);border-radius:0;border-bottom:2px solid transparent;padding:8px 12px;font-weight:500}
+.steps button i{background:var(--sea2);color:var(--sea);width:24px;height:24px;font-size:.78rem}
+.steps button.on{background:transparent;color:var(--ink);border-bottom-color:var(--sea)}.steps button.on i{background:var(--sea);color:#fff}
+.steps button.done i{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.wrap{gap:24px;padding-top:24px}
+.card{position:relative;border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;margin-bottom:18px;box-shadow:0 1px 2px #0000000a}
+.head{gap:12px;margin-bottom:16px;padding-right:44px}
+.head .n{width:34px;height:34px;border-radius:10px;background:var(--sea2);color:var(--sea);font-size:1rem}
+.head h2{font-size:1.3rem}.head p{font-size:.9rem}
+.card>h3{font-size:1.1rem;padding-right:44px}
+.inp,select.inp,textarea.inp{border:1px solid var(--line);border-radius:10px;min-height:48px;background:var(--card)}
+.inp:focus{border-color:var(--sea);outline:2px solid color-mix(in srgb,var(--sea) 25%,transparent);outline-offset:0}
+.btn{border:1px solid var(--sea);border-radius:10px;min-height:46px;font-weight:500}
+.btn.c{background:var(--coral);border-color:var(--coral)}
+.chip{border:1px solid var(--line);font-weight:400}.chip.on{border-color:var(--sea);font-weight:600}
+.stepper button{border:1px solid var(--line);border-radius:10px;width:48px;height:48px;font-size:1.2rem}
+.dest button,.opt,.aii,.aicity>div,.tpl button{border:1px solid var(--line)}
+.dest button.on,.aii.on,.aicity>div.on{border-color:var(--sea)}
+.opt.on{border-color:var(--sea);box-shadow:0 0 0 2px color-mix(in srgb,var(--sea) 20%,transparent)}
+.rank{background:var(--sea2);color:var(--sea)}
+.kpi div{background:var(--sand)}.kpi .hot{background:var(--sea)}
+.kv{border-bottom:1px solid var(--line)}
+.aic{border:1px solid var(--line)}.aic .head .n{background:var(--sea);color:#fff}
+.day{border-left:2px solid var(--line)}
+.note{border-radius:10px}
+.ctph{aspect-ratio:16/10;display:grid;place-items:center;background:var(--sea2);color:var(--sea);font:600 1rem Prompt;letter-spacing:2px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:800px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dinfo{display:flex;gap:14px;align-items:center;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px}.dinfo img{width:120px;height:72px;object-fit:cover;border-radius:8px}.dinfo b{display:block}.dinfo small{color:var(--mute)}
+/* ย่อ/ขยาย */
+.tg{position:absolute;top:16px;right:16px;z-index:5;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:600 1.1rem/1 Prompt;cursor:pointer;display:grid;place-items:center}
+.tg:hover{color:var(--sea);border-color:var(--sea)}
+.ctitle{display:none}
+.card.col>*:not(.tg):not(.head):not(.ctitle){display:none!important}
+.card.col>.head{margin-bottom:0}.card.col>.head p{display:none}
+.card.col:not(:has(>.head))>.ctitle{display:block;font:600 1.05rem Prompt;padding-right:44px}
+.card.col{padding-top:16px;padding-bottom:16px}
+.pg>.tg{top:12px;right:12px;width:36px;height:36px;background:#fff;color:#333}
+.pg.col{min-height:0!important;padding:0!important}
+.pg.col>*:not(.tg):not(.ctitle){display:none!important}
+.pg.col>.ctitle{display:block;padding:18px 60px 18px 24px;font:600 15px Prompt;color:#333}
+.colbar{display:flex;justify-content:flex-end;gap:8px;margin:-6px 0 10px}
+.colbar .btn{min-height:36px;border-color:var(--line);color:var(--mute)}
+@media print{.tg,.colbar{display:none!important}.card.col>*,.pg.col>*{display:revert!important}.pg.col>.ctitle,.card>.ctitle{display:none!important}.pg.col{min-height:297mm!important}}
+/* บริการพิเศษ */
+.exg{margin:16px 0 6px;font:600 .95rem Prompt;color:var(--mute)}
+.exl{display:grid;gap:6px}
+.exi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.exi.on{border-color:var(--sea);background:var(--sea2)}
+.exi label{display:flex;gap:10px;align-items:center;flex:1 1 280px;cursor:pointer}.exi input{width:20px;height:20px;accent-color:var(--sea)}
+.exp{font:600 .9rem Prompt;color:var(--sea)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:4px 10px;font-size:.82rem;cursor:pointer;min-height:34px}.seg button.on{background:var(--sea);color:#fff}
+/* ไอคอนยานพาหนะบนแผนที่ */
+.tico{display:grid;place-items:center;border-radius:50%;background:#fff;border:2px solid #1d252c;box-shadow:0 1px 4px #0004;color:#1d252c}
+.tico svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t-flight{border-color:#1f5f8b;color:#1f5f8b}.t-train{border-color:#555;color:#555}.t-boat{border-color:#0b8a8a;color:#0b8a8a}.t-bus,.t-van{border-color:#d9643f;color:#d9643f}
+.tico.sm{display:inline-grid;width:22px;height:22px;vertical-align:middle;margin:0 4px 0 8px;box-shadow:none}
+.tlg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px;margin-left:auto}
+/* ===== ใบนำเสนอ Minimal ===== */
+.bro{--paper:#ffffff;gap:26px}
+.pg{box-shadow:0 2px 14px #0000001a;font-size:14.5px;line-height:1.7}
+.pg-h{background:transparent;color:var(--b3);padding:34px 36px 14px;border-bottom:1px solid #0000001a;margin:0 0 4px}
+.exp-t{font:600 30px/1.1 Prompt;letter-spacing:6px;color:var(--b1)}.exp-s{font:500 14px Prompt;letter-spacing:2px;color:#777;opacity:1}
+.cv-title h1{font:600 clamp(44px,9vw,86px)/1 Prompt;letter-spacing:8px}
+.cv-title .script{font-size:54px}
+.cv-th{margin:12px 0 0;font:600 22px Prompt;color:#fff;text-shadow:0 2px 8px #0009}
+.cv-tag{font:italic 500 16px Prompt}
+.cv-date{background:#ffffffe6;color:var(--b3);font:600 15px Prompt;letter-spacing:2px;border-radius:6px}
+.cv-badge{transform:none;box-shadow:none;width:104px;height:104px;font-size:15px;background:#fff;color:var(--b3);border:1px solid #0001}
+.cv-badge b{font-size:26px}
+.cv-tier{transform:none;font:600 22px Prompt;letter-spacing:3px;background:#fff;color:var(--b3);border-radius:6px}
+.cv-hl{box-shadow:0 2px 12px #0002;border-radius:10px;border-top:3px solid var(--b1)}
+.cv-hl h3{font:600 18px Prompt;letter-spacing:1px}
+.cv-pola .pola,.cv-pola .pola:nth-child(2){transform:none;border:0;border-radius:8px;box-shadow:0 2px 10px #0003}
+.cv-foot{background:#fff;color:var(--b3);border-top:1px solid #0001;font-weight:500;letter-spacing:1px}
+.chk li::before{width:16px;height:16px;top:4px}
+.exp-g{gap:20px;padding:24px 36px}.exp-i .ph{border-radius:8px}.exp-i h4{font-weight:600}
+.it-hero h2{font:600 52px Prompt;letter-spacing:10px}
+.it-t{width:calc(100% - 72px);margin:24px 36px 8px;border:1px solid #0000001a;border-radius:10px}
+.it-t th{background:var(--b2);color:var(--b3);font-weight:600}
+.it-t td{font-weight:500}.it-t td.dn{font:600 18px Prompt}
+.it-f{margin:6px 36px}
+.lmap{margin:24px 36px 8px;border:1px solid #0000001a;border-radius:12px;height:720px}
+.map-f{padding:0 36px;font-weight:500;align-items:center}
+.d-top{background:transparent;border-bottom:1px solid #0001;font:500 14px Prompt;letter-spacing:1px}
+.d-num{width:64px;height:64px;font:600 32px Prompt;box-shadow:none;border:2px solid #fff}
+.d-route{font:600 20px/1.25 Prompt}
+.fbox,.special,.stay{margin-left:36px;margin-right:36px}
+.fb{border:1px solid #0000001f;border-radius:10px}
+.fb th{background:var(--b2);color:var(--b3)}.fb td{background:#fff}
+.fa{background:var(--b2);color:var(--b3)}
+.special{background:var(--b2);border:0;border-left:3px solid var(--b1);border-radius:8px}
+.special b{font:600 15px Prompt;letter-spacing:2px;color:var(--b1)}
+.d-body{padding:8px 36px}
+.r{border-bottom:1px solid #0000000d;padding:8px 0}
+.stamp{transform:none;font:600 11px Prompt;letter-spacing:2px;background:var(--b2);color:var(--b1)}
+.stay{border-left-width:3px;background:#fafafa}
+.film{background:transparent;border:0;padding:16px 36px;gap:8px}.film .ph{border-radius:8px;height:140px}
+.hb{padding:18px 36px 4px}.hn{background:transparent;padding:0;border-bottom:2px solid var(--b1);border-radius:0;font-weight:600}
+.fg{padding:24px 36px 6px}.fg .ph{border-radius:10px}
+.pt{width:calc(100% - 72px);margin:24px 36px 6px;font-size:15px}.pt td:last-child{font-weight:600}
+.price .g2,.price h3,.price>.chk{padding-left:36px;padding-right:36px}.price .g2 h3{padding:0}
+.contact{margin:16px 36px;background:var(--b2);color:var(--b3)}
+.pg-f{background:transparent;color:#888;border-top:1px solid #0000001a;left:36px;right:36px;padding:0;font-weight:500}
+</style>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data.js?v=2.2"></script>
-<script src="geo.js?v=2.2"></script>
-<script src="templates.js?v=2.2"></script>
-<script src="app.js?v=2.2.1"></script>
+<script src="data.js?v=2.3"></script>
+<script src="countries.js?v=2.3"></script>
+<script src="geo.js?v=2.3"></script>
+<script src="templates.js?v=2.3"></script>
+<script src="trips.js?v=2.3"></script>
+<script src="app.js?v=2.3"></script>
 </body>
 </html>
