@@ -651,7 +651,7 @@ async function genPhoto(slot, label){
   const D = C.D, place = `${label}${D.citiesEn ? '' : ''}, ${DEST_EN[D.id] || D.n}`;
   const kind = slot.includes('|hotel|') ? 'luxury hotel exterior and lobby' : slot.includes('|food|') || slot.includes('|rest|') ? 'gourmet restaurant dish, food photography' : slot.includes('|cover|') ? 'breathtaking wide panorama, travel magazine cover' : 'famous travel destination photograph';
   const brief = (BRIEFS[slot] || BRIEFS[slot.replace(/\|\d+$/, '|0')] || '');
-  const url = await gemini(brief ? brief + ' Photorealistic professional travel photography, bright natural light, vivid but natural colors, high detail, wide 16:9 composition. No text, no captions, no logos, no watermark, no recognizable faces in close-up.' : `Create a realistic professional ${kind} of ${place}. Bright natural light, vivid colors, wide 16:9 composition, high detail. No text, no logos, no watermark, no close-up faces.`, true);
+  const url = await gemini(brief ? brief + ' Photorealistic professional travel photography, bright natural light, vivid but natural colors, high detail, wide 16:9 composition. Absolutely no text, no letters, no signs, no club crests, no brand logos, no watermark, no recognizable faces in close-up.' : `Create a realistic professional ${kind} of ${place}. Bright natural light, vivid colors, wide 16:9 composition, high detail. Absolutely no text, no letters, no signs, no club crests, no brand logos, no watermark, no close-up faces.`, true);
   const im = new Image(); await new Promise((ok, no) => {im.onload = ok; im.onerror = no; im.src = url});
   const k = Math.min(1, 1400 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
   cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); const out = cv.toDataURL('image/jpeg', .82);
@@ -1130,7 +1130,7 @@ function brochureCover(){
   return `<section class="pg cover">
     <div class="cv-bg">${pic(D.id + '|cover|0', ph.cover, 0, '', D.n)}</div><div class="cv-shade"></div>
     <div class="cv-logos">${pic('logo', [], 0, 'logo', 'โลโก้บริษัท')}${pic('logo2', [], 0, 'logo', 'โลโก้ลูกค้า')}</div>
-    <div class="cv-title"><span class="script">${esc(S.script || autoName(S, C).name.split(' ')[0])}</span><h1>${esc(title)}</h1><p class="cv-th">${esc(S.nameTh || '')}</p><p class="cv-tag">${esc(S.tagline || D.n)}</p><span class="cv-date">${rangeEN(S.start, S.end)}</span></div>
+    <div class="cv-title"><span class="script">${esc(S.script || autoName(S, C).name.split(' ')[0])}</span><h1>${esc(title)}</h1><p class="cv-th">${esc(S.nameTh || '')}</p>${(S.tagline || D.n) !== S.nameTh ? `<p class="cv-tag">${esc(S.tagline || D.n)}</p>` : ''}<span class="cv-date">${rangeEN(S.start, S.end)}</span></div>
     <div class="cv-badge"><b>${di.N}</b> วัน<br><b>${di.nights}</b> คืน</div>${S.tierLabel ? `<div class="cv-tier">${esc(S.tierLabel)}</div>` : ''}
     <div class="cv-hl"><h3>HIGHLIGHT!</h3><ul class="chk">${ex.slice(0,6).map(a => `<li><b>${esc(a[0])}</b>${a[6] ? ' — ' + esc(a[6].length > 90 ? a[6].slice(0, 88) + '…' : a[6]) : ''}</li>`).join('')}</ul></div>
     <div class="cv-pola">${ex.slice(0,3).map((a,n) => pic(D.id + '|act|' + a[0] + '|0', actPics(D, a), 0, 'pola', actEn(a) || a[0])).join('')}</div>
