@@ -6,8 +6,9 @@
 <title>Tour Program Studio</title>
 <meta name="claude:search" content="แดชบอร์ดสร้างโปรแกรมทัวร์แบบทีละขั้นตอน เลือกปลายทาง ราคาต่อหัว จำนวนคน วันเดินทาง สไตล์ทริป สายการบิน โรงแรม ร้านอาหาร แล้วสรุปต้นทุน กำไร และค่าอัปเกรดอัตโนมัติ หน้าตามินิมอล ตัวอักษรใหญ่ ใช้ง่าย พร้อมใบนำเสนอลูกค้าและบันทึกโปรแกรมได้ คล้ายระบบจัดแพ็กเกจของบริษัททัวร์">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700;800&family=Anton&family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Cinzel:wght@600;700&family=Prompt:wght@500;600;700;800&family=Anton&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f2ea,#0f1a24);--card:light-dark(#ffffff,#16242f);--ink:light-dark(#14212b,#eef2f5);--mute:light-dark(#5b6873,#9fb0bd);--line:light-dark(#e3ddd2,#26394a);--sea:light-dark(#0a5c8f,#4fb0e8);--sea2:light-dark(#e3f0f8,#123247);--sand:light-dark(#efe4d0,#2a2a22);--coral:#ff6b4a;--ok:light-dark(#1f8a4c,#4cd38a);--warn:light-dark(#b7791f,#f2c14e);--bad:light-dark(#c92a2a,#ff8787);--r:16px;--fs:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -41,7 +42,7 @@ a{color:var(--sea)}
 </style>
 <header class="top" id="top">
   <div class="in">
-    <div class="brand"><img src="img/logo.png" alt="" onerror="this.style.display='none'"><div><b>Tour Program Studio</b><small id="progLabel">โปรแกรมใหม่</small></div></div>
+    <div class="brand"><img src="img/logo.svg" alt="" width="44" height="44"><div><b>Tour Program Studio</b><em>EXPEDITION PLANNER</em><small id="progLabel">โปรแกรมใหม่</small></div></div>
     <button class="tb hi" id="btnSave">บันทึกโปรแกรม</button>
     <button class="tb" id="btnList">โปรแกรมที่บันทึกไว้</button>
     <button class="tb" id="btnNew">เริ่มโปรแกรมใหม่</button>
@@ -431,6 +432,87 @@ select.nm{font:600 1.05rem Prompt}
 .contact{margin:16px 36px;background:var(--b2);color:var(--b3)}
 .pg-f{background:transparent;color:#888;border-top:1px solid #0000001a;left:36px;right:36px;padding:0;font-weight:500}
 </style>
+
+<style>
+/* ===== V3.0 Expedition theme (modern · adventure) ===== */
+:root{--bg:light-dark(#f3eee4,#0d161d);--card:light-dark(#fffdf8,#142029);--ink:light-dark(#1b232a,#ece6da);--mute:light-dark(#6d6a62,#9eacb6);--line:light-dark(#e4dccb,#24343f);
+--sea:light-dark(#14425c,#7cc0e4);--sea2:light-dark(#e7eef1,#16303f);--sand:light-dark(#f7f0e2,#1b252c);--coral:#d7261e;--gold:#c8963e;--gold2:#e2b866;--navy:#0d2533;--fs:16px;--r:12px}
+:root[data-fs="1"]{--fs:18px}:root[data-fs="2"]{--fs:20px}
+body{background:var(--bg) radial-gradient(circle at 100% 0,#c8963e14,transparent 40%)}
+h1,h2,h3{font-family:Cinzel,Prompt,"IBM Plex Sans Thai",serif;letter-spacing:.3px}
+/* แถบบน */
+.top{background:linear-gradient(120deg,#0b1f2c,#14425c 70%,#1d5674);color:#f3e9d6;border-bottom:3px solid var(--gold);box-shadow:0 2px 12px #0003}
+.top::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.12;background:radial-gradient(circle at 92% 40%,transparent 0 28px,#e2b866 29px 30px,transparent 31px 52px,#e2b866 53px 54px,transparent 55px),repeating-linear-gradient(90deg,transparent 0 79px,#e2b86622 80px)}
+.top .in{position:relative;padding:8px 16px}
+.brand img{width:44px;height:44px;border-radius:50%;background:none;box-shadow:0 0 0 2px #e2b86655}
+.brand b{font:700 1.05rem/1.1 Cinzel,Prompt,serif;color:#f3e3bf;letter-spacing:1.2px}
+.brand em{display:block;font:600 .62rem/1.2 Cinzel,serif;letter-spacing:3px;color:var(--gold2);font-style:normal}
+.brand small{color:#c9d6de;font-size:.74rem}
+.tb{background:#ffffff12;border:1px solid #e2b86655;color:#f3e9d6;border-radius:8px;min-height:36px;padding:6px 12px;font-size:.88rem;font-weight:500}
+.tb:hover{background:#e2b86626}.tb.hi{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 2px 8px #d7261e55}
+.steps{position:relative;gap:0;padding:0 16px}
+.steps button{color:#c9d6de;border-bottom:3px solid transparent;padding:6px 12px 8px;min-height:50px;gap:8px;font-size:.88rem}
+.steps button i{width:28px;height:28px;background:#ffffff14;color:var(--gold2);border-radius:50%}
+.steps button i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.steps button span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}
+.steps button small{font-size:.62rem;letter-spacing:1px;opacity:.7;text-transform:uppercase}
+.steps button.on{color:#fff;border-bottom-color:var(--gold);background:transparent}.steps button.on i{background:var(--gold);color:var(--navy)}
+.steps button.done i{background:#2f9e4433;color:#8ce0a8}
+/* การ์ดและส่วนประกอบ */
+.wrap{max-width:1280px;gap:20px;padding-top:20px}
+.side{top:130px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 0 #fff inset,0 2px 6px #3b2a0f0d}
+.head{margin-bottom:12px;gap:12px}
+.head .n{width:36px;height:36px;border-radius:50%;background:var(--navy);color:var(--gold2);font:600 .95rem Cinzel,Prompt;box-shadow:0 0 0 2px #c8963e55}
+.head .n svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.head h2{font-size:1.15rem;color:var(--navy)}:root[data-theme=dark] .head h2{color:var(--ink)}
+.head p{font-size:.84rem}
+.card>h3{font-size:1rem;color:var(--navy)}
+.lbl{margin:12px 0 4px;font-size:.9rem}
+.inp,select.inp,textarea.inp{min-height:42px;padding:8px 12px;border-radius:8px;font-size:max(15px,.95rem);background:light-dark(#fff,#0f1a21)}
+.inp:focus{border-color:var(--gold);outline:2px solid #c8963e40}
+.btn{min-height:40px;padding:8px 16px;border-radius:8px;font-size:.92rem;border-color:var(--sea);color:var(--sea)}
+.btn.p{background:var(--sea);color:#fff}.btn.c{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.s{min-height:34px;padding:4px 12px;font-size:.84rem}
+.nav .btn{min-width:130px;min-height:44px;font-size:.95rem}
+.nav .btn.p{background:var(--coral);border-color:var(--coral)}
+.chip{min-height:36px;padding:4px 14px;font-size:.88rem}.chip.on{border-color:var(--gold);background:#c8963e1f;color:var(--navy)}
+.stepper button{width:40px;height:42px;font-size:1.1rem;border-radius:8px}
+.stepper .inp,.stepper select.inp{font-size:1.05rem}
+.big{font-size:1.15rem}
+.pill{background:#c8963e22;color:#7a5320}
+.kpi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi div{padding:10px 12px;border:1px solid var(--line);background:var(--sand)}.kpi b{font-size:1.15rem}
+.kpi .hot{background:var(--navy);color:#f3e3bf;border-color:var(--navy)}
+.note{font-size:.86rem;padding:10px 12px}
+/* ขนาดรูปและกล่องที่ใหญ่เกิน */
+.tpl{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.tpl img,.ctph{aspect-ratio:16/9}.tpl b{font-size:.88rem;padding:6px 10px 0}.tpl small{font-size:.74rem;padding:0 10px}
+.tpl button{border-radius:10px}.tpl button.on{border-color:var(--gold);box-shadow:0 0 0 2px #c8963e66}
+.dinfo img{width:96px;height:60px}
+.lmap.live{height:400px}
+.opt{padding:12px}.opt .price{font-size:1.15rem}
+.aiis{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.day h3{font-size:1.02rem}
+.side .card{padding:16px}.kv.big2 b,.kv b{font-size:1rem}.sum h3{font-size:.95rem}
+/* หน้าเริ่มต้น */
+.start{background:linear-gradient(135deg,#0d2533,#14425c);color:#f3e9d6;border:0;position:relative;overflow:hidden}
+.start::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;background:url(img/logo.svg) center/contain no-repeat;opacity:.08}
+.start-h h2{color:#f3e3bf;font-size:1.25rem;margin:0}.start-h p{margin:4px 0 14px;color:#c9d6de;font-size:.86rem;padding-right:44px}
+.start-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative;z-index:1}
+@media(max-width:700px){.start-t{grid-template-columns:minmax(0,1fr)}}
+.start-t button{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;text-align:left;background:#ffffff0f;border:1px solid #e2b86644;border-radius:10px;padding:10px 12px;color:#f3e9d6;cursor:pointer}
+.start-t button i{grid-row:span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;color:var(--gold2)}
+.start-t button i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.start-t button b{font:600 .95rem Prompt}.start-t button small{font-size:.76rem;color:#c9d6de}
+.start-t button.on{background:#c8963e2e;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.start-t button.on i{background:var(--gold);color:var(--navy)}
+.start .tg{background:#ffffff14;border-color:#e2b86655;color:#f3e3bf}
+.aic{border:1px solid var(--line)}.aic .head .n{background:var(--navy)}
+.colbar .btn{min-height:30px;font-size:.78rem}
+.tb7-photo{background:var(--sand)}.gmb{background:var(--navy);border-color:var(--navy)}.phb.gm{background:var(--navy);border-color:var(--gold);color:var(--gold2)}
+.mbar{background:var(--navy);color:#f3e9d6;border-top:2px solid var(--gold)}
+@media(max-width:700px){.steps button span small{display:none}.brand em,.brand small{display:none}.top .in{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:6px 10px}.tb{flex:none;min-height:32px;padding:4px 10px;font-size:.8rem}.brand{flex:none;margin-right:6px}.brand img{width:34px;height:34px}.brand b{font-size:.9rem;white-space:nowrap}.steps button{min-height:42px}}
+.gmb:disabled{background:transparent;border-color:var(--line);color:var(--mute);opacity:1}.gmb:disabled svg{fill:var(--gold)!important}
+</style>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -440,6 +522,6 @@ select.nm{font:600 1.05rem Prompt}
 <script src="geo.js?v=2.3"></script>
 <script src="templates.js?v=2.3"></script>
 <script src="trips.js?v=2.3"></script>
-<script src="app.js?v=2.6"></script>
+<script src="app.js?v=3.0"></script>
 </body>
 </html>

@@ -463,7 +463,7 @@ function render(keepScroll){
   const an = autoName(S, C); C.tag = an.tag; if (S.nameAuto !== false){S.name = an.name; S.nameTh = an.nameTh}
   saveDraft();
   $('#progLabel').textContent = ([S.nameTh, S.name].filter(Boolean).join(' · ') || 'โปรแกรมยังไม่ได้ตั้งชื่อ') + (S.id ? ` · V${S.ver}` : ' · ยังไม่บันทึก');
-  $('#steps').innerHTML = STEPS.map((n,i) => `<button data-step="${i+1}" class="${S.step === i+1 ? 'on' : S.step > i+1 ? 'done' : ''}"><i>${i+1}</i>${n}</button>`).join('');
+  $('#steps').innerHTML = STEPS.map((n,i) => `<button data-step="${i+1}" class="${S.step === i+1 ? 'on' : S.step > i+1 ? 'done' : ''}" title="ขั้นที่ ${i+1}: ${n}"><i>${STEP_I[i]}</i><span><small>ขั้นที่ ${i+1}</small>${n}</span></button>`).join('');
   const y = scrollY;
   $('#view').innerHTML = VIEWS[S.step - 1]() + navBtns();
   renderSide();
@@ -513,7 +513,18 @@ function renderSide(){
     <p class="hint">${esc(C.D.flag)} ${esc(C.D.n)} · ${C.di.N} วัน ${C.di.nights} คืน</p></div>`;
   $('#mbar').innerHTML = `<div><small class="hint">กำไร/ท่าน</small><br><b style="color:var(--${c.profit >= 0 ? 'ok' : 'bad'})">${fmt(c.profit)} (${pf(c.margin)})</b></div><span class="pill ${cls}">${txt}</span>`;
 }
-const head = (n, t, p) => `<div class="head"><div class="n">${n}</div><div><h2>${t}</h2><p>${p}</p></div></div>`;
+const SV = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const STEP_I = [
+  SV('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
+  SV('<path d="M5 21V4M5 4h11l-2 3.5L16 11H5"/>'),
+  SV('<path d="M10.5 3.5c.8-.8 2.2-.8 3 0s.8 2.2 0 3L11 9l2 9-2 2-4-7-3 3v3l-1.5 1.5L1 17l3-1 3-3-7-4 2-2 9 2z" transform="translate(3 0)"/>'),
+  SV('<path d="M3 20V8l9-5 9 5v12M3 20h18M9 20v-6h6v6"/>'),
+  SV('<path d="M4 5c3-1 5 1 8 0s5-1 8 0v14c-3-1-5 1-8 0s-5-1-8 0z"/><path d="M8 9h8M8 13h5"/>'),
+  SV('<path d="M4 9h16v10H4zM4 9l2-4h12l2 4M10 13h4"/>'),
+  SV('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"/>')
+];
+const ICON = {tpl:SV('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'), own:SV('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'), claude:SV('<path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z"/>')};
+const head = (n, t, p) => `<div class="head"><div class="n">${typeof n === 'number' && STEP_I[n - 1] ? STEP_I[n - 1] : n}</div><div><h2>${t}</h2><p>${p}</p></div></div>`;
 const optList = (rec, rest, cur, label, none) => `${none ? `<option value="-1" ${cur === -1 ? 'selected' : ''}>${none}</option>` : ''}<optgroup label="★ แนะนำ 3 อันดับ">${rec.map(label).join('')}</optgroup>${rest.length ? `<optgroup label="ตัวเลือกอื่นทั้งหมด">${rest.map(label).join('')}</optgroup>` : ''}`;
 
 /* ---------- ตั้งชื่อโปรแกรมอัตโนมัติ ---------- */
@@ -719,7 +730,10 @@ function applyTemplate(id){
 /* ---------- ขั้นที่ 1 ---------- */
 function v1(){
   const D = C.D, di = C.di, durs = [4,5,6,7,8,9,10,12];
-  return `${aiCard()}${tplGallery()}<div class="card">${head(1, 'ข้อมูลทริป', 'ตั้งชื่อ เลือกต้นทาง–ปลายทาง ราคาต่อท่าน จำนวนคน และวันเดินทาง')}
+  const sm = S.startMode || 'own', tiles = [['own', 'สร้างเองจากปลายทาง', 'เลือกภูมิภาค ประเทศ เมือง ระบบจัดให้ทั้งหมด'], ['tpl', 'ใช้โปรแกรมต้นแบบ', 'เริ่มจากโปรแกรมจริงที่เคยขาย แล้วปรับต่อ'], ['claude', 'ให้ Claude คิดให้', 'บอกความต้องการ รับข้อเสนอเมืองและสถานที่']];
+  return `<div class="card start"><div class="start-h"><h2>เริ่มสร้างโปรแกรมทัวร์</h2><p>เลือกวิธีเริ่ม แล้วทำตามขั้นที่ 1–7 ด้านบน ระบบคำนวณต้นทุน กำไร และทำใบเสนอราคาให้อัตโนมัติ</p></div>
+  <div class="start-t">${tiles.map(([k, t, d]) => `<button class="${sm === k ? 'on' : ''}" data-smode="${k}"><i>${ICON[k]}</i><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>
+  ${sm === 'tpl' ? tplGallery() : sm === 'claude' ? aiCard() : ''}<div class="card">${head(1, 'ข้อมูลทริป', 'ตั้งชื่อ เลือกต้นทาง–ปลายทาง ราคาต่อท่าน จำนวนคน และวันเดินทาง')}
   <label class="lbl">ชื่อโปรแกรม <span class="hint">(ระบบตั้งให้อัตโนมัติทั้งไทยและอังกฤษ แก้เองได้)</span></label>
   <div class="g2"><div><label class="hint" for="f_nameth">ภาษาไทย</label>${dd('f_nameth', 'data-k="nameTh"', S.nameTh || '', nameOpts('th'), 'inp nm')}</div><div><label class="hint" for="f_name">English</label>${dd('f_name', 'data-k="name"', S.name, nameOpts('en'), 'inp nm')}</div></div>
   <div class="row" style="margin-top:8px"><button class="btn s" data-a="rename">คิดชื่อใหม่</button></div>
@@ -1136,8 +1150,8 @@ function pic(slot, list, n, cls = '', label = ''){
 }
 const actPics = (D, a) => (PHO(D.id).act || {})[a[0]] || [];
 const hotelPics = (D, h) => (PHO(D.id).hotel || {})[h[0]] || [];
-const THEMES = {ocean:['#0a5c8f','#e3f0f8','#062f4a','#ffb703'], lime:['#7dbd2c','#eef7dc','#2f5e12','#f4c400'], alpine:['#2f8f5b','#e6f3ea','#173f2a','#f2b134'], sunset:['#ef7d22','#fdf0e1','#6b2f0c','#2a7f62'], royal:['#7b5cc4','#f0ebfa','#2e1d5c','#f2c14e'], arctic:['#1f6f6b','#e3f2f1','#0d3533','#f5c518'], rose:['#c2416b','#fbe9ef','#5a1530','#e0a526']};
-const THEME_N = {ocean:'ฟ้าทะเล', lime:'เขียวมะนาว', alpine:'เขียวแอลป์', sunset:'ส้มพระอาทิตย์', royal:'ม่วงรอยัล', arctic:'เขียวอาร์กติก', rose:'ชมพูกุหลาบ'};
+const THEMES = {expedition:['#14425c','#f4ead6','#0d2533','#c8963e'], ocean:['#0a5c8f','#e3f0f8','#062f4a','#ffb703'], lime:['#7dbd2c','#eef7dc','#2f5e12','#f4c400'], alpine:['#2f8f5b','#e6f3ea','#173f2a','#f2b134'], sunset:['#ef7d22','#fdf0e1','#6b2f0c','#2a7f62'], royal:['#7b5cc4','#f0ebfa','#2e1d5c','#f2c14e'], arctic:['#1f6f6b','#e3f2f1','#0d3533','#f5c518'], rose:['#c2416b','#fbe9ef','#5a1530','#e0a526']};
+const THEME_N = {expedition:'นักผจญภัย', ocean:'ฟ้าทะเล', lime:'เขียวมะนาว', alpine:'เขียวแอลป์', sunset:'ส้มพระอาทิตย์', royal:'ม่วงรอยัล', arctic:'เขียวอาร์กติก', rose:'ชมพูกุหลาบ'};
 const MON_EN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], DOW_EN = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const dEN = s => {const d = parse(s); return `${DOW_EN[d.getDay()]} ${d.getDate()} ${MON_EN[d.getMonth()]} ${d.getFullYear()}`};
 function rangeEN(a, b){const x = parse(a), y = parse(b); return x.getMonth() === y.getMonth() && x.getFullYear() === y.getFullYear() ? `${x.getDate()}–${y.getDate()} ${MON_EN[x.getMonth()]} ${x.getFullYear()}` : `${x.getDate()} ${MON_EN[x.getMonth()]} – ${y.getDate()} ${MON_EN[y.getMonth()]} ${y.getFullYear()}`}
@@ -1286,7 +1300,7 @@ let pgNo = 0;
 const foot = () => `<div class="pg-f"><span>${esc(settings.company || S.name || '')}</span><span>${++pgNo}</span></div>`;
 function v7(){
   pgNo = 0;
-  const th = THEMES[S.theme] || THEMES.ocean;
+  const th = THEMES[S.theme] || THEMES.expedition;
   const miss = missingSlots().length, I = (d, t) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}`;
   return `<div class="card noprint tb7">
     <div class="tb7-row"><div class="tb7-main"><button class="btn p" data-a="print">${I('<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>', 'พิมพ์ / บันทึก PDF')}</button><button class="btn" data-a="save">${I('<path d="M5 3h11l3 3v15H5zM8 3v5h7M8 14h8"/>', 'บันทึกโปรแกรม')}</button></div>
@@ -1428,6 +1442,7 @@ document.addEventListener('click', e => {
   else if (d.rec){ const r = recPrograms().find(x => x.k === d.rec); if (r){ Object.assign(S, {styles:{...r.styles}, alloc:{...r.alloc}, tier:r.tier, hotelSel:[null,null], nightHotel:[], dayKey:'', flight:null, nameAuto:true}); S.ov.eco = S.ov.biz = S.ov.first = ''; S.ov.hotel = ['','','']; render(); toast('ใช้โปรแกรม: ' + r.t); } }
   else if (d.tpl){ ask('โหลดโปรแกรมต้นแบบนี้? (โปรแกรมที่ยังไม่บันทึกจะถูกแทนที่)', () => applyTemplate(d.tpl), 'โหลดโปรแกรม'); }
   else if (d.theme){ S.theme = d.theme; render(true); }
+  else if (d.smode){ S.startMode = d.smode; render(true); }
   
   else if (d.pick){ pickPhoto(d.pick); }
   else if (d.unpick){ delete UP[d.unpick]; IDB.put(d.unpick, null); render(true); }
