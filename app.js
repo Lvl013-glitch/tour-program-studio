@@ -838,7 +838,7 @@ function initMaps(){
     const acts = []; C.plan.forEach((p,i) => ['am','pm','ev'].forEach(k => {const a = C.D.act[p[k]]; if (a && g.act && g.act[a[0]] && slotsFor(C.di.types[i], C.flight).includes(k) && !acts.some(x => x.a === a)) acts.push({a, i})}));
     acts.forEach(({a, i}) => {const ll = g.act[a[0]]; bounds.push(ll); L.circleMarker(ll, {radius:7, color:'#fff', weight:2, fillColor:live ? DAYC[i % DAYC.length] : '#f4b400', fillOpacity:1}).addTo(m).bindTooltip(`${live ? 'วันที่ ' + (i + 1) + ': ' : ''}${esc(actEn(a) || a[0])}`, {permanent:!live && !!a[7], direction:'right', className:'mtt'})});
     [[g.ap, 'สนามบินขาเข้า'], [g.ap2 && !sameP(g.ap2, g.ap) ? g.ap2 : null, 'สนามบินขากลับ']].forEach(([ll, t]) => {if (!ll) return; bounds.push(ll); L.marker(ll, {icon:L.divIcon({className:'mk ap', html:'<b>✈</b>', iconSize:[30,30], iconAnchor:[15,15]})}).addTo(m).bindTooltip(t + ' · ' + esc(C.flight.A.n))});
-    if (bounds.length) m.fitBounds(L.latLngBounds(bounds), {padding:live ? [30,30] : [50,50]});
+    if (bounds.length) m.fitBounds(L.latLngBounds(bounds), live ? {padding:[30,30]} : {paddingTopLeft:[40,50], paddingBottomRight:[190,50]});
     setTimeout(() => m.invalidateSize(), 200);
   });
 }
