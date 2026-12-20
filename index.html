@@ -539,6 +539,19 @@ h1,h2,h3{font-family:Cinzel,Prompt,"IBM Plex Sans Thai",serif;letter-spacing:.3p
 .dtr>span{display:flex;align-items:center;gap:4px}
 .sl label .ico{margin-right:0}
 </style>
+
+<style>
+/* ===== V3.4 สายการบิน + แผนที่ ===== */
+.alogo{display:inline-grid;place-items:center;flex:none;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 6px;min-width:48px}
+.alogo img{height:100%;max-width:90px;object-fit:contain}.alogo b{font:700 .8rem Prompt;color:var(--navy)}
+.ahead{display:flex;gap:10px;align-items:center}.ahead h3{margin:0}.ahead.sm{gap:8px}
+.acty{font-size:.78rem;color:var(--mute);line-height:1.35;margin-top:2px}
+.fa{display:flex;align-items:center;gap:8px;border-radius:12px;padding:6px 12px}.fa span{display:flex;flex-direction:column;line-height:1.2}.fa small{font-weight:500;font-size:11px;opacity:.85}
+.tico{border-width:1.5px;box-shadow:0 1px 3px #0004;overflow:hidden}.leaflet-container .leaflet-marker-pane .tico img.ico,.tico img.ico{width:78%!important;height:78%!important;max-width:78%!important;max-height:78%!important}
+.mk b{width:30px;height:30px;font-size:15px;box-shadow:0 2px 6px #0007}
+.mk span{left:36px;top:5px;background:#fffffff2;color:#0d2533;padding:1px 8px;border-radius:6px;font:700 13px Prompt;text-shadow:none;box-shadow:0 1px 4px #0003}
+.leaflet-tooltip.mtt{font-size:11px;padding:1px 6px;opacity:.95}
+</style>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -548,6 +561,6 @@ h1,h2,h3{font-family:Cinzel,Prompt,"IBM Plex Sans Thai",serif;letter-spacing:.3p
 <script src="geo.js?v=2.3"></script>
 <script src="templates.js?v=2.3"></script>
 <script src="trips.js?v=2.3"></script>
-<script src="app.js?v=3.3"></script>
+<script src="app.js?v=3.4.1"></script>
 </body>
 </html>

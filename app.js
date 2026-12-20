@@ -869,10 +869,21 @@ function v2(){
 }
 
 /* ---------- ขั้นที่ 3 ---------- */
+/* สายการบิน: ประเทศ + ฐานการบิน + โลโก้ (ดึงจากคลังโลโก้สายการบินตามรหัส IATA) */
+const AIR_INFO = {TG:['🇹🇭','ไทย','สายการบินแห่งชาติไทย · ฐานสุวรรณภูมิ (BKK)'], FD:['🇹🇭','ไทย','โลว์คอสต์ของไทย (Thai AirAsia) · ฐานดอนเมือง (DMK)'], VZ:['🇹🇭','ไทย','โลว์คอสต์ของไทย (Thai Vietjet) · ฐานสุวรรณภูมิ'], XJ:['🇹🇭','ไทย','โลว์คอสต์บินไกลของไทย (Thai AirAsia X) · ฐานดอนเมือง'],
+ EK:['🇦🇪','สหรัฐอาหรับเอมิเรตส์','สายการบินแห่งชาติ ต่อเครื่องที่ดูไบ (DXB)'], EY:['🇦🇪','สหรัฐอาหรับเอมิเรตส์','สายการบินแห่งชาติ ต่อเครื่องที่อาบูดาบี (AUH)'], FZ:['🇦🇪','สหรัฐอาหรับเอมิเรตส์','โลว์คอสต์ ฐานดูไบ (DXB)'], QR:['🇶🇦','กาตาร์','สายการบินแห่งชาติ ต่อเครื่องที่โดฮา (DOH)'], TK:['🇹🇷','ตุรกี','สายการบินแห่งชาติ ต่อเครื่องที่อิสตันบูล (IST)'],
+ SQ:['🇸🇬','สิงคโปร์','สายการบินแห่งชาติ ต่อเครื่องที่ชางงี (SIN)'], CX:['🇭🇰','ฮ่องกง','สายการบินหลัก ต่อเครื่องที่ฮ่องกง (HKG)'], LH:['🇩🇪','เยอรมนี','สายการบินแห่งชาติ ฐานแฟรงก์เฟิร์ต/มิวนิก'], AF:['🇫🇷','ฝรั่งเศส','สายการบินแห่งชาติ ฐานปารีส (CDG)'], KL:['🇳🇱','เนเธอร์แลนด์','สายการบินแห่งชาติ ฐานอัมสเตอร์ดัม (AMS)'], LX:['🇨🇭','สวิตเซอร์แลนด์','สายการบินแห่งชาติ ฐานซูริค (ZRH)'], BA:['🇬🇧','สหราชอาณาจักร','สายการบินแห่งชาติ ฐานลอนดอน (LHR)'],
+ JL:['🇯🇵','ญี่ปุ่น','สายการบินแห่งชาติ ฐานโตเกียว'], NH:['🇯🇵','ญี่ปุ่น','สายการบินหลักของญี่ปุ่น ฐานโตเกียว'], KE:['🇰🇷','เกาหลีใต้','สายการบินแห่งชาติ ฐานอินชอน (ICN)'], OZ:['🇰🇷','เกาหลีใต้','สายการบินหลักของเกาหลี ฐานอินชอน'], '7C':['🇰🇷','เกาหลีใต้','โลว์คอสต์ของเกาหลี'], BR:['🇹🇼','ไต้หวัน','สายการบินหลักของไต้หวัน ฐานเถาหยวน (TPE)'], CI:['🇹🇼','ไต้หวัน','สายการบินแห่งชาติ ฐานเถาหยวน (TPE)'], JX:['🇹🇼','ไต้หวัน','สายการบินพรีเมียม ฐานเถาหยวน (TPE)'],
+ '6E':['🇮🇳','อินเดีย','โลว์คอสต์ที่ใหญ่ที่สุดของอินเดีย'], AI:['🇮🇳','อินเดีย','สายการบินแห่งชาติอินเดีย'], MH:['🇲🇾','มาเลเซีย','สายการบินแห่งชาติ ต่อเครื่องที่กัวลาลัมเปอร์'], QF:['🇦🇺','ออสเตรเลีย','สายการบินแห่งชาติออสเตรเลีย'], AY:['🇫🇮','ฟินแลนด์','สายการบินแห่งชาติ ต่อเครื่องที่เฮลซิงกิ (HEL)'], AZ:['🇮🇹','อิตาลี','สายการบินแห่งชาติ ฐานโรม (FCO)'],
+ VN:['🇻🇳','เวียดนาม','สายการบินแห่งชาติเวียดนาม'], QV:['🇱🇦','ลาว','สายการบินแห่งชาติลาว'], K6:['🇰🇭','กัมพูชา','สายการบินแห่งชาติกัมพูชา'], '8M':['🇲🇲','เมียนมา','สายการบินระหว่างประเทศของเมียนมา'], PR:['🇵🇭','ฟิลิปปินส์','สายการบินแห่งชาติฟิลิปปินส์'], BI:['🇧🇳','บรูไน','สายการบินแห่งชาติบรูไน'], GA:['🇮🇩','อินโดนีเซีย','สายการบินแห่งชาติอินโดนีเซีย'],
+ CA:['🇨🇳','จีน','สายการบินแห่งชาติจีน ฐานปักกิ่ง'], MU:['🇨🇳','จีน','สายการบินหลัก ฐานเซี่ยงไฮ้'], CZ:['🇨🇳','จีน','สายการบินหลัก ฐานกวางโจว'], OM:['🇲🇳','มองโกเลีย','สายการบินแห่งชาติมองโกเลีย'], UL:['🇱🇰','ศรีลังกา','สายการบินแห่งชาติศรีลังกา'], RA:['🇳🇵','เนปาล','สายการบินแห่งชาติเนปาล'], KB:['🇧🇹','ภูฏาน','สายการบินแห่งชาติภูฏาน'],
+ HY:['🇺🇿','อุซเบกิสถาน','สายการบินแห่งชาติอุซเบกิสถาน'], KC:['🇰🇿','คาซัคสถาน','สายการบินแห่งชาติคาซัคสถาน'], SV:['🇸🇦','ซาอุดีอาระเบีย','สายการบินแห่งชาติซาอุฯ'], WY:['🇴🇲','โอมาน','สายการบินแห่งชาติโอมาน'], RJ:['🇯🇴','จอร์แดน','สายการบินแห่งชาติจอร์แดน'], MS:['🇪🇬','อียิปต์','สายการบินแห่งชาติอียิปต์'], KQ:['🇰🇪','เคนยา','สายการบินแห่งชาติเคนยา'], NZ:['🇳🇿','นิวซีแลนด์','สายการบินแห่งชาตินิวซีแลนด์']};
+const airLogo = (code, h = 28) => `<span class="alogo" style="height:${h}px"><img src="https://images.kiwi.com/airlines/64/${esc(code)}.png" alt="${esc(code)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${esc(code)}'}))"></span>`;
+const airCountry = code => {const x = AIR_INFO[code]; return x ? `${x[0]} สายการบินของ${x[1]} · ${x[2]}` : 'ตรวจสอบข้อมูลสายการบิน'};
 function flightCard(o, i, sel){
   const c = C.cost, eco = o.eco;
   return `<div class="opt ${sel ? 'on' : ''}">${i != null ? `<span class="rank">แนะนำ ${i + 1}</span>` : ''}
-  <h3>${esc(o.A.n)} <small class="hint">${o.code}</small></h3>
+  <div class="ahead">${airLogo(o.code, 34)}<div><h3>${esc(o.A.n)} <small class="hint">${o.code}</small></h3><div class="acty">${airCountry(o.code)}</div></div></div>
   <div class="meta">${o.direct ? 'บินตรง' : 'ต่อเครื่องที่ ' + o.via} · ประมาณ ${Math.round(o.dur * 10) / 10} ชม.</div>
   <div class="meta">ขาไป ${o.depOut} → ถึง ${o.arrOut.t}${o.arrOut.d > 0 ? ' (+1)' : ''} · ขากลับ ${o.depBack} → ถึงไทย ${o.arrBack.t}${o.arrBack.d > 0 ? ' (+1)' : ''}</div>
   <div class="price">${fmt(eco)} <small class="hint">บาท/ท่าน ชั้นประหยัด</small></div>
@@ -886,7 +897,7 @@ function v3(){
   return `<div class="card">${head(3, 'เลือกสายการบิน', `${esc(org.n)} → ${esc(C.D.n)} · ${thShort(S.start)} – ${thShort(S.end)} · ราคาประมาณการตามฤดูกาล กดลิงก์เพื่อเช็กราคาจริง`)}
   <div class="g3">${FR.rec.map((o,i) => flightCard(o, i, o.code === fl.code)).join('')}</div>
   ${FR.rest.length ? `<details class="more"><summary>ดูสายการบินที่เหลือ (${FR.rest.length} รายการ)</summary><div class="scroll"><table><thead><tr><th>สายการบิน</th><th>เส้นทาง</th><th class="n">ชั้นประหยัด</th><th class="n">Business</th><th class="n">First</th><th></th></tr></thead><tbody>
-  ${FR.rest.map(o => `<tr class="${o.code === fl.code ? 'sel' : ''}"><td>${esc(o.A.n)}<br><span class="hint">${flightLinks(S, C, o)}</span></td><td>${o.direct ? 'บินตรง' : 'ต่อ ' + o.via}<br><span class="hint">${Math.round(o.dur)} ชม.</span></td><td class="n">${fmt(o.eco)}</td><td class="n">${o.biz ? fmt(o.biz) : '–'}</td><td class="n">${o.first ? fmt(o.first) : '–'}</td><td><button class="btn s" data-fl="${o.code}">${o.code === fl.code ? '✓' : 'เลือก'}</button></td></tr>`).join('')}</tbody></table></div></details>` : ''}</div>
+  ${FR.rest.map(o => `<tr class="${o.code === fl.code ? 'sel' : ''}"><td><div class="ahead sm">${airLogo(o.code, 22)}<div>${esc(o.A.n)}<br><small class="hint">${(AIR_INFO[o.code] || ['', ''])[0]} ${(AIR_INFO[o.code] || ['', 'ไม่ระบุ'])[1]}</small></div></div><span class="hint">${flightLinks(S, C, o)}</span></td><td>${o.direct ? 'บินตรง' : 'ต่อ ' + o.via}<br><span class="hint">${Math.round(o.dur)} ชม.</span></td><td class="n">${fmt(o.eco)}</td><td class="n">${o.biz ? fmt(o.biz) : '–'}</td><td class="n">${o.first ? fmt(o.first) : '–'}</td><td><button class="btn s" data-fl="${o.code}">${o.code === fl.code ? '✓' : 'เลือก'}</button></td></tr>`).join('')}</tbody></table></div></details>` : ''}</div>
   <div class="card"><h3>ราคาจริงที่เช็กได้ — ${esc(fl.A.n)}</h3><p class="hint">ถ้าเช็กราคาจริงแล้ว ใส่ตัวเลขด้านล่าง ระบบจะใช้แทนราคาประมาณการทันที (เว้นว่าง = ใช้ราคาประมาณการ)</p>
   <div class="g2">${[['eco','ชั้นประหยัด ไป–กลับ',fl.eco],['biz','Business Class ไป–กลับ',fl.biz],['first','First Class ไป–กลับ',fl.first],['dom','ตั๋วในประเทศ (ถ้าออกจากต่างจังหวัด)',org.add]].map(([k,n,e]) => `<div><label class="lbl" for="ov_${k}">${n}</label>${dd('ov_' + k, `data-k="ov.${k}"`, S.ov[k], ovOpts(e))}</div>`).join('')}</div></div>${extrasCard()}`;
 }
@@ -1036,7 +1047,7 @@ const TNAME = {bus:'รถโค้ช/รถบัส', van:'รถตู้', 
 const BOAT_RX = /ล่องเรือ|เรือ|ยอชต์|ล่องแก่ง|cruise|yacht|boat|ferry|abra|sailing|steamer/i;
 const vehicle = day => {const tl = C && C.cost ? C.cost.tl : 1, v = day == null ? autoVeh(S.pax + tl) : dayVeh(S, day, S.pax + tl); return v === 'bus' ? 'bus' : 'van'};
 const TIMG = {bus:'bus', van:'van', flight:'plane', train:'train', boat:'cruise'};
-const tIcon = (k, live) => L.divIcon({className:'tico t-' + k, html:ICO(TIMG[k] || 'bus'), iconSize:live ? [26,26] : [30,30], iconAnchor:live ? [13,13] : [15,15]});
+const tIcon = (k, live) => L.divIcon({className:'tico t-' + k, html:ICO(TIMG[k] || 'bus'), iconSize:live ? [20,20] : [22,22], iconAnchor:live ? [10,10] : [11,11]});
 const nearest = (pts, p) => pts.reduce((b, q) => {const d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; return d < b.d ? {d, q} : b}, {d:1e9, q:p}).q;
 const DAYC = ['#e63946','#f08c00','#2a9d8f','#3a86ff','#8338ec','#d6336c','#1d7a3a','#b5651d','#0a5c8f','#6c757d','#ff006e','#495057'];
 const ROUTE_CACHE = {};
@@ -1065,22 +1076,23 @@ function initMaps(){
     const chains = []; let ch = null;
     segs.forEach(x => {
       bounds.push(x.a, x.b);
-      if (x.m !== 'road'){ch = null; const ac = arc(x.a, x.b), k = x.m === 'train' ? 'train' : x.m === 'boat' ? 'boat' : 'flight'; L.polyline(ac, {color:x.m === 'train' ? '#444' : (live ? DAYC[x.day % DAYC.length] : col), weight:3, dashArray:'2 9', lineCap:'round'}).addTo(m).bindTooltip(TNAME[k]); L.marker(ac[Math.floor(ac.length / 2)], {icon:tIcon(k, live), zIndexOffset:500}).addTo(m).bindTooltip(`วันที่ ${x.day + 1} · ${TNAME[k]}${x.from ? ' · ' + esc(x.from) + ' → ' + esc(x.to) : ''}`); return}
+      if (x.m !== 'road'){ch = null; const ac = arc(x.a, x.b), k = x.m === 'train' ? 'train' : x.m === 'boat' ? 'boat' : 'flight'; L.polyline(ac, {color:x.m === 'train' ? '#444' : (live ? DAYC[x.day % DAYC.length] : col), weight:3, dashArray:'2 9', lineCap:'round'}).addTo(m).bindTooltip(TNAME[k]); L.marker(ac[Math.floor(ac.length / 2)], {icon:tIcon(k, live), zIndexOffset:-100}).addTo(m).bindTooltip(`วันที่ ${x.day + 1} · ${TNAME[k]}${x.from ? ' · ' + esc(x.from) + ' → ' + esc(x.to) : ''}`); return}
       if (ch && ch.day === x.day && sameP(ch.pts[ch.pts.length - 1], x.a)){ch.pts.push(x.b); ch.legs.push(x)} else {ch = {day:x.day, pts:[x.a, x.b], legs:[x]}; chains.push(ch)}
     });
     chains.forEach(c => {
       const color = live ? DAYC[c.day % DAYC.length] : col;
       const line = L.polyline(c.pts, {color, weight:4, opacity:.5, dashArray:'6 6'}).addTo(m);
       if (live) line.bindTooltip('วันที่ ' + (c.day + 1));
-      const vk = vehicle(c.day), icons = c.legs.filter(x => Math.abs(x.a[0] - x.b[0]) + Math.abs(x.a[1] - x.b[1]) > (live ? .02 : .08)).map(x => L.marker([(x.a[0] + x.b[0]) / 2, (x.a[1] + x.b[1]) / 2], {icon:tIcon(vk, live), zIndexOffset:400}).addTo(m).bindTooltip(`วันที่ ${c.day + 1} · ${(((S.dayVeh || {})[c.day] || 'auto') === 'auto' ? TNAME[vk] : VEH_N[S.dayVeh[c.day]])}${x.to ? ' → ' + esc(x.to) : ''}`));
-      if (!live && icons.length > 4) icons.forEach((ic, n) => {if (n % Math.ceil(icons.length / 4)) m.removeLayer(ic)});
+      const vk = vehicle(c.day), lens = c.legs.map(x => hav2(x.a, x.b)), tot = lens.reduce((a, b) => a + b, 0);
+      const mid = (() => {let acc = 0; for (let n = 0; n < c.legs.length; n++){if (acc + lens[n] >= tot / 2) {const x = c.legs[n], f = lens[n] ? (tot / 2 - acc) / lens[n] : .5; return [x.a[0] + (x.b[0] - x.a[0]) * f, x.a[1] + (x.b[1] - x.a[1]) * f]} acc += lens[n]} return c.pts[0]})();
+      const icons = tot > (live ? 3 : 15) ? [L.marker(mid, {icon:tIcon(vk, live), zIndexOffset:-100, interactive:live}).addTo(m).bindTooltip(`วันที่ ${c.day + 1} · ${(((S.dayVeh || {})[c.day] || 'auto') === 'auto' ? TNAME[vk] : VEH_N[S.dayVeh[c.day]])} · ~${Math.round(tot * 1.25)} กม.`)] : [];
       roadRoute(c.pts).then(r => {if (r && m._loaded !== false){line.setLatLngs(r); line.setStyle({dashArray:null, opacity:.9, weight:live ? 5 : 6}); icons.forEach(ic => ic.setLatLng(nearest(r, [ic.getLatLng().lat, ic.getLatLng().lng])))}});
     });
     const seen = [];
     C.di.seq.forEach(c => {if (!seen.includes(c)) seen.push(c)});
-    seen.forEach((c,n) => {const ll = g.c[c]; bounds.push(ll); L.marker(ll, {icon:L.divIcon({className:'mk', html:`<b style="background:${live ? '#14212b' : col}">${n + 1}</b><span>${esc(cityEn(C.D, c))}</span>`, iconSize:[34,34], iconAnchor:[17,17]}), zIndexOffset:1000}).addTo(m)});
+    seen.forEach((c,n) => {const ll = g.c[c]; bounds.push(ll); L.marker(ll, {icon:L.divIcon({className:'mk', html:`<b style="background:${live ? '#14212b' : col}">${n + 1}</b><span>${esc(cityEn(C.D, c))}</span>`, iconSize:[34,34], iconAnchor:[17,17]}), zIndexOffset:2000}).addTo(m)});
     const acts = []; C.plan.forEach((p,i) => ['am','pm','ev'].forEach(k => {const a = C.D.act[p[k]]; if (a && g.act && g.act[a[0]] && slotsFor(C.di.types[i], C.flight).includes(k) && !acts.some(x => x.a === a)) acts.push({a, i})}));
-    acts.forEach(({a, i}) => {const ll = g.act[a[0]]; bounds.push(ll); if (BOAT_RX.test(a[0])) L.marker(ll, {icon:tIcon('boat', live), zIndexOffset:450}).addTo(m).bindTooltip(`${live ? 'วันที่ ' + (i + 1) + ': ' : ''}เรือ · ${esc(actEn(a) || a[0])}`); else L.circleMarker(ll, {radius:7, color:'#fff', weight:2, fillColor:live ? DAYC[i % DAYC.length] : '#f4b400', fillOpacity:1}).addTo(m).bindTooltip(`${live ? 'วันที่ ' + (i + 1) + ': ' : ''}${esc(actEn(a) || a[0])}`, {permanent:!live && !!a[7], direction:'right', className:'mtt'})});
+    acts.forEach(({a, i}) => {const ll = g.act[a[0]]; bounds.push(ll); if (BOAT_RX.test(a[0])) L.marker(ll, {icon:tIcon('boat', live), zIndexOffset:-50}).addTo(m).bindTooltip(`${live ? 'วันที่ ' + (i + 1) + ': ' : ''}เรือ · ${esc(actEn(a) || a[0])}`); else L.circleMarker(ll, {radius:7, color:'#fff', weight:2, fillColor:live ? DAYC[i % DAYC.length] : '#f4b400', fillOpacity:1}).addTo(m).bindTooltip(`${live ? 'วันที่ ' + (i + 1) + ': ' : ''}${esc(actEn(a) || a[0])}`, {permanent:!live && !!a[7] && !g.c.some(cc => Math.abs(cc[0] - ll[0]) + Math.abs(cc[1] - ll[1]) < .12), direction:ll[1] < (g.c.reduce((x, cc) => x + cc[1], 0) / g.c.length) ? 'left' : 'right', offset:[ll[1] < (g.c.reduce((x, cc) => x + cc[1], 0) / g.c.length) ? -6 : 6, 0], className:'mtt'})});
     [[g.ap, 'สนามบินขาเข้า'], [g.ap2 && !sameP(g.ap2, g.ap) ? g.ap2 : null, 'สนามบินขากลับ']].forEach(([ll, t]) => {if (!ll) return; bounds.push(ll); L.marker(ll, {icon:L.divIcon({className:'mk ap', html:'<b>✈</b>', iconSize:[30,30], iconAnchor:[15,15]})}).addTo(m).bindTooltip(t + ' · ' + esc(C.flight.A.n))});
     if (bounds.length) m.fitBounds(L.latLngBounds(bounds), live ? {padding:[30,30]} : {paddingTopLeft:[40,50], paddingBottomRight:[190,50]});
     setTimeout(() => m.invalidateSize(), 200);
@@ -1276,7 +1288,7 @@ function flightBox(i, items){
   items.filter(x => x.k === 'fly2').forEach(x => rows.push([cityEn(D, di.prevCity[i]), cityEn(D, di.dayCity[i]), (x.x.t.match(/\(([A-Z]{2}\s?\d+)\)/) || [])[1] || '–', '', '']));
   if (t === 'flyback' || t === 'flyhome') rows.push([apDest(D, di.dayCity[i]), apOut(1), fl.noBack || fl.code, fl.depBack, fl.arrBack.t + (fl.arrBack.d > 0 ? ' [+1]' : '')]);
   if (!rows.length) return '';
-  return `<div class="fbox">${rows.map(r => `<div class="fb"><div class="fr"><b>${esc(r[0])}</b><span class="pl">✈</span><b>${esc(r[1])}</b></div><table><tr><th>เที่ยวบิน</th><th>ออก</th><th>ถึง</th></tr><tr><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr></table></div>`).join('')}<div class="fa">${esc(fl.A.n)}</div></div>`;
+  return `<div class="fbox">${rows.map(r => `<div class="fb"><div class="fr"><b>${esc(r[0])}</b><span class="pl">✈</span><b>${esc(r[1])}</b></div><table><tr><th>เที่ยวบิน</th><th>ออก</th><th>ถึง</th></tr><tr><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr></table></div>`).join('')}<div class="fa">${airLogo(fl.code, 26)}<span>${esc(fl.A.n)}<small>${(AIR_INFO[fl.code] || [''])[0]} ${(AIR_INFO[fl.code] || ['', ''])[1] ? 'สายการบินของ' + AIR_INFO[fl.code][1] : ''}</small></span></div></div>`;
 }
 const strip = h => String(h).replace(/<select[\s\S]*?<\/select>/g, '').replace(/<span class="c">[\s\S]*?<\/span>/g, '').replace(/<span class="hint noprint">[\s\S]*?<\/span>\s*(<span class="pill[^>]*>[\s\S]*?<\/span>)?/g, '').replace(/<br><span class="hint">[^<]*ใช้เวลา[^<]*<\/span>/g, '');
 function brochureDay(i){
