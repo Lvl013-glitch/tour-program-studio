@@ -113,7 +113,7 @@ function countryDest(st, K){
   GEO.custom = geo;
   const sch = KK.filter(Q => SCHENGEN.has(Q.k)), other = KK.filter(Q => !SCHENGEN.has(Q.k));
   const visa = ks.length === 1 ? {p:K.visa.p, t:K.visa.t + ' (ตรวจสอบเงื่อนไขล่าสุด)'} : {p:(sch.length ? Math.max(...sch.map(Q => Q.visa.p)) : 0) + other.reduce((a, Q) => a + Q.visa.p, 0), t:[sch.length ? 'วีซ่าเชงเก้น 1 ใบ ครอบคลุม ' + sch.map(Q => Q.th).join(', ') : '', ...other.map(Q => Q.th + ': ' + Q.visa.t)].filter(Boolean).join(' · ') + ' (ตรวจสอบเงื่อนไขล่าสุด)'};
-  return {id:'custom', n:ks.length > 1 ? `${KK.map(Q => Q.th).join(' + ')} · ${cities.join('–')}` : `${K.th} ${cities.join('–')}`, destEn:KK.map(Q => Q.en).join(' & '), destTh:KK.map(Q => Q.th).join('–'), flag:KK.map(Q => Q.flag).join(''), countries:ks, iata:CS[0].iata, cities, citiesEn:CS.map(c => c.en), cityIata:CS.map(c => c.iata), cur:K.cur, fx:K.fx, tz:K.tz, fh:K.fh, out:K.out, back:K.back, eco:K.eco, coach:R.coach, guide:R.guide,
+  return {id:'custom', n:ks.length > 1 ? `${KK.map(Q => Q.th).join(' + ')} · ${cities.join('–')}` : `${K.th} ${cities.join('–')}`, destEn:KK.map(Q => Q.en).join(' & '), destTh:KK.map(Q => Q.th).join('–'), flag:KK.map(Q => Q.flag).join(''), countries:ks, iata:CS[0].iata, cities, citiesEn:CS.map(c => c.en), cityIata:CS.map(c => c.iata), cur:K.cur, fx:K.fx, fx0:(typeof FX0 !== 'undefined' && FX0[K.k]) || K.fx, tz:K.tz, fh:K.fh, out:K.out, back:K.back, eco:K.eco, coach:R.coach, guide:R.guide,
     visa, ins:R.ins, inter:{p:0, t:''}, interBy, peak:[], season:K.season, airlines:K.air, hotels, rest, act, country:K.k};
 }
 function getDest(st){
@@ -359,7 +359,7 @@ function build(st){
 /* ---------- คำนวณต้นทุน ---------- */
 function calc(st, C, o = {}){
   const f = st.fin, {D, di, flight:fl} = C, pax = Math.max(1, o.pax ?? (+st.pax || 1));
-  const fx = o.fx || 1, airM = o.air || 1, org = origin(st);
+  const fxr = D.fx0 && D.fx ? D.fx / D.fx0 : 1, fx = (o.fx || 1) * fxr, airM = o.air || 1, org = origin(st);
   const eco = (num(st.ov.eco) ?? fl.eco) * airM;
   const biz = (num(st.ov.biz) ?? fl.biz) * airM, first = (num(st.ov.first) ?? fl.first) * airM;
   const dom = num(st.ov.dom) ?? org.add;
@@ -842,7 +842,7 @@ function destPicker(){
     html += `<div class="g4" style="margin-top:10px">${[0,1,2,3].map(csel).join('')}</div>
     <p class="hint">เลือกเมืองในประเทศข้างเคียงได้ (${NB.map(Q => Q.flag + ' ' + Q.th).join(', ') || 'ไม่มี'}) · ทริป ${N} วัน แนะนำ ${rec} · ระบบจัดการเดินทางระหว่างเมืองให้ (ไกลเกิน ~450 กม. = บิน) ปรับเองได้ในขั้นที่ 5 · วีซ่ารวมให้อัตโนมัติ</p>`;
   }
-  if (K || D.ai || S.destId !== 'custom') html += `<div class="dinfo">${cv ? `<img src="${esc(cv)}" alt="">` : ''}<div><b>${D.flag} ${esc(D.n)}</b><small>${K ? `สกุลเงิน ${K.cur} (~${K.fx < 1 ? K.fx.toFixed(4) : K.fx} บาท) · เวลา${K.tz ? (K.tz > 0 ? 'เร็วกว่า' : 'ช้ากว่า') + 'ไทย ' + Math.abs(K.tz) + ' ชม.' : 'เท่ากับไทย'} · ` : ''}บิน ~${D.fh} ชม.${D.out ? ' · ขาไปบินกลางคืน' : ''}<br>วีซ่า: ${esc(D.visa.t)}${D.visa.p ? ' · ~' + fmt(D.visa.p) + ' บาท' : ''}</small></div></div>`;
+  if (K || D.ai || S.destId !== 'custom') html += `<div class="dinfo">${cv ? `<img src="${esc(cv)}" alt="">` : ''}<div><b>${D.flag} ${esc(D.n)}</b><small>${D.cur ? `สกุลเงิน ${D.cur} 1 = ${D.fx < 1 ? D.fx.toFixed(4) : D.fx.toFixed(2)} บาท${typeof FX_DATE !== 'undefined' ? ' (อัตรากลาง ณ ' + FX_DATE + ')' : ''} · ` : ''}${K ? `เวลา${K.tz ? (K.tz > 0 ? 'เร็วกว่า' : 'ช้ากว่า') + 'ไทย ' + Math.abs(K.tz) + ' ชม.' : 'เท่ากับไทย'} · ` : ''}บิน ~${D.fh} ชม.${D.out ? ' · ขาไปบินกลางคืน' : ''}<br>วีซ่า: ${esc(D.visa.t)}${D.visa.p ? ' · ~' + fmt(D.visa.p) + ' บาท' : ''}</small></div></div>`;
   return html;
 }
 function setDest(id){if (S.destId !== id){S.destId = id; S.flight = null; S.hotelSel = [null,null]; S.split = null; S.nightHotel = []; S.ov = {eco:'', biz:'', first:'', dom:'', hotel:['','']}; S.dayKey = ''}}
